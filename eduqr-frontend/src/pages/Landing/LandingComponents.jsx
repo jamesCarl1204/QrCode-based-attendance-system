@@ -4,31 +4,7 @@ import { homeFor } from '../../api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { NAV } from './landing.constants.js';
 import s from './Landing.module.css';
-
-function DemoCard() {
-  return (
-    <div className={s.heroVisual} aria-hidden="true">
-      <div className={s.heroPhoto} />
-      <div className={`${s.floatCard} ${s.floatScan}`}>
-        <span className={`${s.floatIcon} ${s.floatIconGreen}`}><i className="fa-solid fa-qrcode" /></span>
-        <div>
-          <strong className={s.floatTitle}><span className={s.liveDotG} /> Live QR Scan</strong>
-          <small className={s.floatSub}>Maria Santos scanned</small>
-        </div>
-      </div>
-      <div className={`${s.floatCard} ${s.floatRate}`}>
-        <span className={`${s.floatIcon} ${s.floatIconBlue}`}><i className="fa-solid fa-bolt" /></span>
-        <div>
-          <small className={s.rateLabel}>ATTENDANCE RATE</small>
-          <div className={s.rateValue}>98.4% <em><i className="fa-solid fa-arrow-trend-up" /> Real-time</em></div>
-        </div>
-      </div>
-      <div className={`${s.floatCard} ${s.floatVerified}`}>
-        <span className={s.checkCircle}><i className="fa-solid fa-check" /></span> Verified &amp; Synced
-      </div>
-    </div>
-  );
-}
+import DemoCard from './HeroPhone.jsx';
 
 function SchoolLogo({ small }) {
   const [ok, setOk] = useState(true);

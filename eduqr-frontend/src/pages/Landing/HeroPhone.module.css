@@ -1,0 +1,354 @@
+.phoneStage {
+  height: 512px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 40%, #e2e8f0, #f1f5f9 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Phone body (titanium frame) ---------- */
+.phone {
+  position: relative;
+  width: 236px;
+  height: 480px;
+  padding: 7px;
+  border-radius: 46px;
+  background: linear-gradient(145deg, #6b7280 0%, #1f2937 35%, #0b0f19 60%, #4b5563 100%);
+  box-shadow:
+    0 40px 60px -20px rgba(15, 23, 42, 0.55),
+    0 12px 24px -8px rgba(15, 23, 42, 0.35),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.25),
+    inset 0 0 6px rgba(0, 0, 0, 0.8);
+}
+.btnSilent, .btnVolUp, .btnVolDown, .btnPower {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #374151, #9ca3af);
+}
+.btnSilent { left: -3px; top: 92px; height: 20px; }
+.btnVolUp { left: -3px; top: 130px; height: 38px; }
+.btnVolDown { left: -3px; top: 178px; height: 38px; }
+.btnPower { right: -3px; top: 150px; height: 64px; }
+
+/* ---------- Screen ---------- */
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 39px;
+  overflow: hidden;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px;
+  gap: 9px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.island {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76px;
+  height: 22px;
+  border-radius: 999px;
+  background: #000;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 9px;
+}
+.camDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b4a6b, #0b1020 70%);
+}
+.status {
+  height: 38px;
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 0 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.statusIcons { display: inline-flex; gap: 5px; font-size: 0.6rem; }
+
+/* ---------- Notification banner (scanned) ---------- */
+.notif {
+  position: absolute;
+  top: 40px;
+  left: 8px;
+  right: 8px;
+  z-index: 25;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.35);
+  animation: notifIn 4s ease both;
+}
+.notifIcon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  font-size: 0.65rem;
+}
+.notifText { min-width: 0; flex: 1; line-height: 1.25; }
+.notifTop { display: flex; justify-content: space-between; }
+.notifTop strong { font-size: 0.55rem; letter-spacing: 0.04em; text-transform: uppercase; color: #64748b; }
+.notifTop small { font-size: 0.55rem; color: #94a3b8; }
+.notifText b { display: block; font-size: 0.68rem; color: #0f172a; }
+.notifText > small {
+  display: block;
+  font-size: 0.58rem;
+  color: #16a34a;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes notifIn {
+  0% { transform: translateY(-120%); opacity: 0; }
+  10%, 85% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-120%); opacity: 0; }
+}
+
+/* ---------- App UI ---------- */
+.appBar {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.appBar i { color: #2563eb; margin-right: 4px; }
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 0.55rem;
+  font-weight: 800;
+}
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes blink { 50% { opacity: 0.3; } }
+
+.viewfinder {
+  flex: 0 0 188px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 40%, #1e293b, #020617 80%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+.frame {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qrCard {
+  width: 92px;
+  height: 92px;
+  padding: 7px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.qrSvg { width: 100%; height: 100%; display: block; }
+.corner { position: absolute; width: 22px; height: 22px; border: 0 solid #38bdf8; }
+.tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 8px; }
+.tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 8px; }
+.bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 8px; }
+.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 8px; }
+.laser {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px 2px rgba(56, 189, 248, 0.8);
+  animation: scanLine 2.2s ease-in-out infinite;
+}
+@keyframes scanLine {
+  0%, 100% { top: 6%; }
+  50% { top: 92%; }
+}
+
+.result {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  animation: pop 0.45s ease-out;
+}
+.result strong { display: block; font-size: 0.72rem; color: #0f172a; }
+.result small { display: block; font-size: 0.6rem; color: #16a34a; font-weight: 600; }
+.check {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #10b981;
+  color: #fff;
+  font-size: 0.7rem;
+}
+@keyframes pop {
+  0% { transform: scale(0.94); opacity: 0.4; }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.stats {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.stats div {
+  text-align: center;
+  padding: 6px 0;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+}
+.stats b { display: block; font-size: 0.85rem; color: #0f172a; }
+.stats small { font-size: 0.52rem; font-weight: 600; color: #64748b; }
+.stats div:nth-child(1) b { color: #15803d; }
+.stats div:nth-child(2) b { color: #b45309; }
+.stats div:nth-child(3) b { color: #be123c; }
+
+.homeBar {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 88px;
+  height: 4px;
+  border-radius: 999px;
+  background: #0f172a;
+  opacity: 0.85;
+}
+.glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 32%);
+}
+
+/* ---------- Flying envelope (phone -> labas) ---------- */
+.flyingMail {
+  position: absolute;
+  top: 30%;
+  right: -10px;
+  z-index: 50;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #fff;
+  font-size: 0.85rem;
+  border: 2px solid #fff;
+  box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.6);
+  pointer-events: none;
+  opacity: 0;
+  animation: mailFly 4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mailFly {
+  0%, 18% { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 0; }
+  26% { opacity: 1; transform: translate(10px, -10px) scale(1) rotate(-10deg); }
+  50% { opacity: 1; transform: translate(70px, -70px) scale(1.05) rotate(-20deg); }
+  58%, 100% { transform: translate(95px, -100px) scale(0.7) rotate(-25deg); opacity: 0; }
+}
+
+/* ---------- Parent Email Sent card (labas ng phone) ---------- */
+.mailCard {
+  top: 36px;
+  right: 14px;
+  max-width: 230px;
+  z-index: 60;
+  opacity: 0;
+  animation: mailCardIn 4s ease both;
+}
+@keyframes mailCardIn {
+  0%, 48% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  58% { opacity: 1; transform: translateY(0) scale(1.04); }
+  64%, 90% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+
+@media (max-width: 640px) {
+  .phoneStage { height: 400px; }
+  .phone { transform: scale(0.8); }
+  .flyingMail { display: none; }
+
+  /* Parent Email Sent card: mas maliit sa mobile */
+  .mailCard {
+    top: 10px;
+    right: 8px;
+    max-width: 165px;
+    padding: 7px 10px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  .mailCard > span:first-child {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+  }
+  .mailCard strong { font-size: 0.68rem; }
+  .mailCard small {
+    font-size: 0.6rem;
+    max-width: 105px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
