@@ -9,6 +9,7 @@ import Dashboard from './Dashboard.jsx';
 import AdminUserTables from './AdminUserTables.jsx';
 import AdminModals from './AdminModals.jsx';
 import useAdminData from './useAdminData.js';
+import GateMonitor from './GateMonitor.jsx';
 
 export default function Admin() {
   const {
@@ -63,6 +64,7 @@ export default function Admin() {
         {tab === 'archivedClasses' && <ClassesGrid classes={classes} archived onOpen={setDetailId} />}
         {tab === 'announcements' && <Announcements />}
         {tab === 'createTeacher' && <CreateTeacher onCreated={loadTeachers} />}
+        {tab === 'gate' && <GateMonitor />}
       </PortalLayout>
 
       <AdminModals
