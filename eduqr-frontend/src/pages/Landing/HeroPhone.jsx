@@ -3,10 +3,9 @@ import s from './Landing.module.css';
 import p from './HeroPhone.module.css';
 
 const DEMO_STUDENTS = [
-  { name: 'Maria Santos', email: 'santos.parent@email.com', time: '8:02 AM' },
-  { name: 'Juan Dela Cruz', email: 'delacruz.guardian@email.com', time: '8:04 AM' },
-  { name: 'Angela Reyes', email: 'reyes.family@email.com', time: '8:05 AM' },
-  { name: 'Mark Villanueva', email: 'villanueva.parent@email.com', time: '8:07 AM' },
+  { name: 'carlo magsipoc', email: 'parent@gmail.com', time: '8:02 AM' },
+  { name: 'reinz gubat', email: 'parent@gmail.com', time: '8:04 AM' },
+  { name: 'aly peidad', email: 'parent@gmail.com', time: '8:05 AM' },
 ];
 
 function QrArt() {
