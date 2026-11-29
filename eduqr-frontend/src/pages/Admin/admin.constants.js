@@ -23,9 +23,13 @@ export const TITLES = {
 
 
 export const STUDENT_COLS = [
-  { key: 'name', label: 'Name', sortable: true }, { key: 'studentIdNumber', label: 'Student ID', sortable: true },
-  { key: 'email', label: 'Email', sortable: true }, { key: 'parentEmail', label: "Parent's Email" },
+  { key: 'name', label: 'Name', sortable: true },
+  { key: 'studentIdNumber', label: 'Student ID', sortable: true },
+  { key: 'referenceNo', label: 'Reference No.' },
+  { key: 'email', label: 'Email', sortable: true },
+  { key: 'status', label: 'Status', sortable: true },
 ];
+
 export const TEACHER_COLS = [
   { key: 'name', label: 'Name', sortable: true }, { key: 'teacherIdNumber', label: 'Teacher ID', sortable: true },
   { key: 'email', label: 'Email', sortable: true },

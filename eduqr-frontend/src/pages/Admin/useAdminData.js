@@ -11,7 +11,7 @@ export default function useAdminData() {
 
   const loadStudents = useCallback(async () => {
     const d = await api('/api/admin/students');
-    if (d.success) setStudents(d.students.map((x) => ({ id: x.id, studentIdNumber: x.student_id_number, name: `${x.first_name} ${x.last_name}`, email: x.email, parentEmail: x.parent_email, createdAt: x.created_at })));
+    if (d.success) setStudents(d.students.map((x) => ({ id: x.id, studentIdNumber: x.student_id_number, referenceNo: x.reference_no, status: x.status, name: `${x.first_name} ${x.last_name}`, email: x.email, parentEmail: x.parent_email, createdAt: x.created_at })));
   }, []);
 
   const loadTeachers = useCallback(async () => {

@@ -17,6 +17,6 @@ router.delete('/admin/teachers/:id', admin.deleteTeacher);
 router.get('/admin/classes', admin.listClasses);
 router.get('/admin/classes/:id', admin.classDetail);
 router.delete('/admin/classes/:id', admin.deleteClass);
-
+router.patch('/admin/students/:id/status', admin.setStudentStatus);
 
 module.exports = router;

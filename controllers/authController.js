@@ -1,12 +1,12 @@
 const bcrypt = require('bcrypt');
 const studentModel = require('../models/studentModel');
 const teacherModel = require('../models/teacherModel');
-const { isValidEmail } = require('../utils/helpers');
+const { isValidEmail,generateReferenceNo } = require('../utils/helpers');
 const { fail, fieldErrors, serverError } = require('../utils/response');
 
 /* ---------- register (student) ---------- */
 async function registerStudent(req, res) {
-  const {
+ const {
     studentIdNumber, firstName, middleName, lastName,
     email, password, confirmPassword, parentEmail,
   } = req.body || {};
@@ -31,9 +31,17 @@ async function registerStudent(req, res) {
     if (await studentModel.findIdByStudentNumber(studentIdNumber.trim())) {
       return fieldErrors(res, 400, { studentIdNumber: 'This student ID number is already registered.' });
     }
+    
 
-    const id = await studentModel.create({
+      let referenceNo;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      referenceNo = generateReferenceNo();
+      if (!(await studentModel.findIdByReferenceNo(referenceNo))) break;
+    }
+
+    await studentModel.create({
       studentIdNumber: studentIdNumber.trim(),
+      referenceNo,
       firstName: firstName.trim(),
       middleName: middleName ? middleName.trim() : null,
       lastName: lastName.trim(),
@@ -42,6 +50,8 @@ async function registerStudent(req, res) {
       parentEmail: parentEmail.trim(),
     });
 
+    return res.json({ success: true, pending: true, referenceNo });
+    
     req.session.user = { id, role: 'student', email: email.trim(), firstName: firstName.trim() };
     return res.json({ success: true });
   } catch (err) {
@@ -58,6 +68,13 @@ async function loginStudent(req, res) {
     const student = await studentModel.findForLogin(email.trim());
     if (!student || !(await bcrypt.compare(password, student.password))) {
       return fail(res, 401, 'Invalid email or password.');
+    }
+
+    if (student.status === 'pending') {
+      return fail(res, 403, 'Your account is waiting for admin approval.');
+    }
+    if (student.status === 'rejected') {
+      return fail(res, 403, 'Your registration was not approved. Please contact the school registrar.');
     }
 
     req.session.user = { id: student.id, role: 'student', email: student.email, firstName: student.first_name };

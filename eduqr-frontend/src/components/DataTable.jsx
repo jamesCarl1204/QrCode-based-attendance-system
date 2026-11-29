@@ -4,8 +4,8 @@ import s from '../styles/Portal.module.css';
 const PER_PAGE = 10;
 
 // columns: [{ key, label, sortable? }]   rows: objects with `id` + the keys above
-export default function DataTable({ columns, rows, searchKeys, placeholder, onView, onDelete, emptyText }) {
-  const [q, setQ] = useState('');
+export default function DataTable({ columns, rows, searchKeys, placeholder, onView, onDelete, onStatus, emptyText }) {
+const [q, setQ] = useState('');
   const [sort, setSort] = useState({ field: 'name', dir: 'asc' });
   const [page, setPage] = useState(1);
 
@@ -52,6 +52,12 @@ export default function DataTable({ columns, rows, searchKeys, placeholder, onVi
                 {columns.map((c) => <td key={c.key}>{r[c.key] || '—'}</td>)}
                 <td>
                   <div className={s.tableActions}>
+                    {onStatus && r.status === 'pending' && (
+                      <>
+                      <button className={s.tableBtn} onClick={() => onStatus(r, 'approved')}>Approve</button>
+                       <button className={`${s.tableBtn} ${s.tableBtnDanger}`} onClick={() => onStatus(r, 'rejected')}>Reject</button>
+                       </>
+                       )}
                     <button className={s.tableBtn} onClick={() => onView(r)}>View</button>
                     <button className={`${s.tableBtn} ${s.tableBtnDanger}`} onClick={() => onDelete(r)}>Delete</button>
                   </div>

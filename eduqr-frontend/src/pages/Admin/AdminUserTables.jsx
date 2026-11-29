@@ -1,11 +1,11 @@
 import { STUDENT_COLS, TEACHER_COLS } from './admin.constants.js';
 import DataTable from '../../components/DataTable.jsx';
 
-export default function AdminUserTables({ tab, studentRows, teachers, onViewStudent, onDeleteStudent, onViewTeacher, onDeleteTeacher }) {
+export default function AdminUserTables({ tab, studentRows, teachers, onViewStudent, onDeleteStudent, onStatusStudent, onViewTeacher, onDeleteTeacher }) {
   if (tab === 'students') {
     return (
       <DataTable columns={STUDENT_COLS} rows={studentRows} searchKeys={['name', 'studentIdNumber']} placeholder="Search by name or student ID…"
-        emptyText="No students found." onView={onViewStudent} onDelete={onDeleteStudent} />
+      emptyText="No students found." onView={onViewStudent} onDelete={onDeleteStudent} onStatus={onStatusStudent} />
     );
   }
 

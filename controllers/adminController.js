@@ -203,7 +203,21 @@ async function sendAnnouncement(req, res) {
     return serverError(res, 'Send announcement error', err);
   }
 }
+
+async function setStudentStatus(req, res) {
+  const { status } = req.body || {};
+  if (!['approved', 'rejected'].includes(status)) return fail(res, 400, 'Invalid status.');
+  try {
+    const student = await studentModel.findById(req.params.id);
+    if (!student) return fail(res, 404, 'Student not found.');
+    await studentModel.setStatus(student.id, status);
+    return res.json({ success: true });
+  } catch (err) {
+    return serverError(res, 'Admin set student status error', err);
+  }
+}
+
 module.exports = {
-  listStudents, deleteStudent, listTeachers, deleteTeacher, createTeacher,
+  listStudents, deleteStudent, setStudentStatus, listTeachers, deleteTeacher, createTeacher,
   listClasses, classDetail, deleteClass, sendAnnouncement
 };

@@ -12,9 +12,7 @@ const EMPTY_REG = {
   email: '', password: '', confirmPassword: '', parentEmail: '',
 };
 const EMPTY_FORGOT = { email: '', newPassword: '', confirmNewPassword: '' };
-const REG_TRIM = ['studentIdNumber', 'firstName', 'middleName', 'lastName', 'email', 'parentEmail'];
-
-// `full` = spans both columns. Fields without it sit side by side.
+const REG_TRIM = ['studentIdNumber', 'firstName', 'middleName', 'lastName', 'email', 'parentEmail'];// `full` = spans both columns. Fields without it sit side by side.
 const REG_FIELDS = [
   { key: 'studentIdNumber', icon: 'fa-id-card', label: 'Student ID Number', placeholder: 'e.g. 2024-00123', autoComplete: 'off' },
   { key: 'firstName', icon: 'fa-user', label: 'First Name', placeholder: 'First name', autoComplete: 'given-name' },
@@ -25,7 +23,7 @@ const REG_FIELDS = [
   { key: 'confirmPassword', icon: 'fa-lock', type: 'password', label: 'Confirm Password', placeholder: 'Re-enter password', autoComplete: 'new-password' },
   { key: 'parentEmail', icon: 'fa-envelope-open-text', type: 'email', label: "Parent's Email", placeholder: 'parent@email.com', full: true, autoComplete: 'off',
     hint: 'Attendance notifications will be sent to this email.' },
-];
+ ];
 
 const trimKeys = (obj, keys) => ({ ...obj, ...Object.fromEntries(keys.map((k) => [k, obj[k].trim()])) });
 
@@ -112,6 +110,8 @@ export default function Login() {
   const [success, setSuccess] = useState('');
   const [errors, setErrors] = useState({});
   const [logoOk, setLogoOk] = useState(true);
+    const [refNo, setRefNo] = useState('');
+  const [copied, setCopied] = useState(false);
 
   const [login, setLogin] = useState(EMPTY_LOGIN);
   const [reg, setReg] = useState(EMPTY_REG);
@@ -125,7 +125,21 @@ export default function Login() {
   const clearMessages = () => { setGeneral(''); setSuccess(''); setErrors({}); };
   const go = (next) => { clearMessages(); setReg(EMPTY_REG); setForgot(EMPTY_FORGOT); setView(next); };
   const pickRole = (r) => { clearMessages(); setRole(r); };
-
+  
+    const copyRef = async () => {
+    try {
+      await navigator.clipboard.writeText(refNo);
+    } catch {
+      const t = document.createElement('textarea');
+      t.value = refNo;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
   // Wires an input to its form state + server error, and clears that error while typing.
   const bind = (form, setForm, key) => ({
     value: form[key],
@@ -161,7 +175,7 @@ export default function Login() {
     navigate(homeFor(me?.role), { replace: true });
   };
 
-  const solo = view === 'register'; // register gets a single wider card (no banner)
+const solo = view === 'register' || view === 'registered'; // single card, no banner
 
   return (
     <div className={s.page}>
@@ -184,14 +198,14 @@ export default function Login() {
                 </div>
               </div>
 
-              {view !== 'register' && <RoleTabs role={role} onPick={pickRole} />}
+              {view !== 'register' && view !== 'registered' && <RoleTabs role={role} onPick={pickRole} />}
 
               {view === 'login' && (
                 <>
                   <FormHead
                     title={isTeacher ? 'Teacher Portal' : 'Student Portal'}
                     sub={isTeacher ? 'Log in to manage your classes' : 'Log in to view your attendance'} />
-                  <Alerts general={general} />
+                  <Alerts general={general} success={success} />
                   <form onSubmit={submit(isTeacher ? '/api/login/teacher' : '/api/login/student',
                     { email: login.email.trim(), password: login.password }, afterAuth)}>
                     <Field icon="fa-envelope" label="Email Address" type="email" placeholder="you@gmail.com" autoComplete="email" required
@@ -211,7 +225,12 @@ export default function Login() {
                   <BackButton onClick={() => go('login')} />
                   <FormHead title="Create Student Account" sub="Register to join your class and track your attendance" />
                   <Alerts general={general} />
-                  <form onSubmit={submit('/api/register/student', trimKeys(reg, REG_TRIM), afterAuth)}>
+                   <form onSubmit={submit('/api/register/student', trimKeys(reg, REG_TRIM), (d) => {
+                   setReg(EMPTY_REG);
+                   setRefNo(d.referenceNo);
+                   setCopied(false);
+                   setView('registered');
+                  })}>
                     <div className={s.regGrid}>
                       {REG_FIELDS.map((f) => (
                         <div key={f.key} className={f.full ? s.span2 : undefined}>
@@ -246,6 +265,28 @@ export default function Login() {
                   </form>
                 </>
               )}
+              {view === 'registered' && (
+           <div className={s.doneBox}>
+            <div className={s.doneIcon}><i className="fa-solid fa-circle-check" /></div>
+            <h2>Registration submitted</h2>
+            <p>
+             Save your reference number and present it to the admin for verification.
+              You can log in once your account is approved.
+             </p>
+
+          <div className={s.refBox}>
+           <span className={s.refLabel}>Your reference number</span>
+           <strong className={s.refCode}>{refNo}</strong>
+             <button type="button" className={s.copyBtn} onClick={copyRef}>
+              <i className={`fa-solid ${copied ? 'fa-check' : 'fa-copy'}`} /> {copied ? 'Copied!' : 'Copy'}
+             </button>
+          </div>
+
+          <button type="button" className={s.submit} onClick={() => go('login')}>
+         Back to login <i className={`fa-solid fa-arrow-right ${s.submitArrow}`} />
+         </button>
+         </div>
+        )}
             </div>
 
             {view === 'login' && (

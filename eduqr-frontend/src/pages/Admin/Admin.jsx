@@ -10,6 +10,8 @@ import AdminUserTables from './AdminUserTables.jsx';
 import AdminModals from './AdminModals.jsx';
 import useAdminData from './useAdminData.js';
 import GateMonitor from './GateMonitor.jsx';
+import { api } from '../../api.js';
+import { useToast } from '../../context/ToastContext.jsx';
 
 export default function Admin() {
   const {
@@ -22,6 +24,14 @@ export default function Admin() {
     loadClasses,
     remove,
   } = useAdminData();
+
+    const toast = useToast();
+  const setStudentStatus = async (st, status) => {
+    const d = await api(`/api/admin/students/${st.id}/status`, { method: 'PATCH', body: { status } });
+    if (!d.success) { toast(d.generalError || 'Could not update student.', 'error'); return; }
+    toast(`${st.name} ${status}.`);
+    loadStudents();
+  };
 
   const [tab, setTab] = useState('dashboard');
   const [viewStudent, setViewStudent] = useState(null);
@@ -55,6 +65,7 @@ export default function Admin() {
             teachers={teachers}
             onViewStudent={setViewStudent}
             onDeleteStudent={setDelStudent}
+            onStatusStudent={setStudentStatus}
             onViewTeacher={setViewTeacher}
             onDeleteTeacher={setDelTeacher}
           />

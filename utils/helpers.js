@@ -13,6 +13,8 @@ function generateClassCode(subjectName) {
 
 const generateAttendanceCode = () => randomCode(6);
 
+const generateReferenceNo = () => `REF-${randomCode(8)}`;
+
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 // Build a Date from PH-local date + time strings
@@ -32,6 +34,6 @@ const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 const calcRate = (attended, total) => (total > 0 ? Math.round((attended / total) * 100) : null);
 
 module.exports = {
-  generateClassCode, generateAttendanceCode, isValidEmail,
+  generateClassCode, generateAttendanceCode, generateReferenceNo, isValidEmail,
   toPHDate, phTime, phDate, pad, ymd, calcRate,
 };
