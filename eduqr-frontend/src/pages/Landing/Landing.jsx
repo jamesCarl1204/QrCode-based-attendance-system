@@ -63,7 +63,7 @@ export default function Landing() {
     </div>
 
     <div className={s.heroShot}>
-      <img src="/hero.png" alt="Student scanning the attendance QR code"
+      <img src="/student.png" alt="Student scanning the attendance QR code"
         onError={(e) => { e.currentTarget.style.display = 'none'; }} />
     </div>
   </div>
