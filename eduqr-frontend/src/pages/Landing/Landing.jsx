@@ -3,9 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { homeFor } from '../../api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import s from './Landing.module.css';
-import { CONTACT, FEATURES, STEPS, BENEFITS, PORTALS, NAV } from './landing.constants.js';
 import { useReveal } from './landing.hooks.js';
-import { DemoCard, SchoolLogo, PageLoader, SiteNav } from './LandingComponents.jsx';
+import { CONTACT, FEATURES, STEPS, BENEFITS, PORTALS, NAV, HERO_STRIP } from './landing.constants.js';
+import { SchoolLogo, PageLoader, SiteNav } from './LandingComponents.jsx';
 
 export { PageLoader, SiteNav, NAV };
 
@@ -41,66 +41,44 @@ export default function Landing() {
       <SiteNav onSection={go} />
 
       <main id="top">
-        {/* ---------- Hero ---------- */}
-        <section className={s.hero}>
-          <div className={s.heroGrid}>
-            <div className={s.heroText}>
-              <p className={s.pill}><span className={s.pillDot} /> Built for Regis Marie College</p>
-              <h1>Smarter <span className={s.heroAccent}>attendance.</span><br /><span className={s.heroAccent}>Better school connections.</span></h1>
-              <p className={s.lead}>
-                Students scan a QR code to check in. Teachers see attendance live, and parents get an email automatically.
-              </p>
-              <div className={s.heroBtns}>
-                <Link to={ctaTo} className={`${s.btnPrimary} ${s.btnLg}`}>{ctaLabel} <i className="fa-solid fa-arrow-right" /></Link>
-                <button className={`${s.btnOutline} ${s.btnLg}`} onClick={() => go('features')}>Learn more</button>
-              </div>
-              <ul className={s.heroFacts}>
-                <li><i className="fa-solid fa-users" /> Student, teacher, and admin portals</li>
-                <li><i className="fa-solid fa-envelope" /> Automatic parent emails</li>
-                <li><i className="fa-solid fa-mobile-screen" /> Works on phones and desktops</li>
-              </ul>
-            </div>
-            <DemoCard />
-          </div>
-        </section>
+       <section className={s.hero}>
+  <div className={s.heroGrid}>
+    <div className={s.heroText}>
+      <p className={s.pill}><span className={s.pillDot} /> Built for Regis Marie College</p>
+      <h1>
+        <span className={s.heroLine}>Smarter</span>
+        <span className={`${s.heroLine} ${s.heroAccent}`}>Attendance.</span>
+        <span className={s.heroLine}>Better School</span>
+        <span className={`${s.heroLine} ${s.heroAccent}`}>Connections.</span>
+      </h1>
+      <p className={s.lead}>
+        Students scan a QR code to check in. Teachers see attendance live, and parents get an email automatically.
+      </p>
+      <div className={s.heroBtns}>
+        <Link to={ctaTo} className={`${s.btnPrimary} ${s.btnLg}`}>{ctaLabel} <i className="fa-solid fa-arrow-right" /></Link>
+        <button className={`${s.btnOutline} ${s.btnLg}`} onClick={() => go('features')}>
+          <span className={s.playIcon}><i className="fa-solid fa-play" /></span> Learn more
+        </button>
+      </div>
+    </div>
 
-        {/* ---------- Features ---------- */}
-        <section id="features" className={s.section}>
-          <div className={s.container}>
-            <div className={s.head} data-reveal>
-              <h2>Everything you need to run attendance</h2>
-              <p>From the first scan to the parent's inbox, the whole process is handled in one system.</p>
-            </div>
+    <div className={s.heroShot}>
+      <img src="/hero.png" alt="Student scanning the attendance QR code"
+        onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+    </div>
+  </div>
 
-            <div className={s.featureGrid}>
-              {FEATURES.map((f, i) => (
-                <article key={f.title} className={s.card} data-reveal style={{ '--d': `${(i % 3) * 70}ms` }}>
-                  <span className={s.icon}><i className={`fa-solid ${f.icon}`} /></span>
-                  <h3>{f.title}</h3>
-                  <p>{f.text}</p>
-                </article>
-              ))}
-            </div>
+  <div className={s.strip}>
+    {HERO_STRIP.map((f) => (
+      <div key={f.title} className={s.stripCard}>
+        <span className={s.stripIcon}><i className={`fa-solid ${f.icon}`} /></span>
+        <div><strong>{f.title}</strong><p>{f.text}</p></div>
+      </div>
+    ))}
+  </div>
+</section>
 
-            <div className={s.portals} data-reveal>
-              <div className={s.portalsHead}>
-                <h3>A separate portal for every role</h3>
-                <p>Each user only sees what they need.</p>
-              </div>
-              <div className={s.portalGrid}>
-                {PORTALS.map((p) => (
-                  <div key={p.name} className={s.portal}>
-                    <div className={s.portalTitle}>
-                      <span className={s.iconSm}><i className={`fa-solid ${p.icon}`} /></span>
-                      <strong>{p.name}</strong>
-                    </div>
-                    <ul>{p.items.map((t) => <li key={t}><i className="fa-solid fa-check" /> {t}</li>)}</ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+
 
         {/* ---------- How it works ---------- */}
         <section id="how-it-works" className={`${s.section} ${s.tint}`}>

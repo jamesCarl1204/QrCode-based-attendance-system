@@ -54,8 +54,14 @@ export const SAMPLE = [
 ];
 
 export const NAV = [
-  { id: 'features', label: 'Features' },
   { id: 'how-it-works', label: 'How it works' },
-  { id: 'benefits', label: 'Benefits' },
   { id: 'about', label: 'About' },
+];
+
+export const HERO_STRIP = [
+  { icon: 'fa-qrcode', title: 'QR Code Entry/Exit', text: 'Quick and secure attendance scanning.' },
+  { icon: 'fa-chart-column', title: 'Real-Time Monitoring', text: 'Track attendance instantly.' },
+  { icon: 'fa-envelope', title: 'Parent Email Alerts', text: 'Get notified automatically.' },
+  { icon: 'fa-bullhorn', title: 'Admin Announcements', text: 'Keep everyone informed.' },
+  { icon: 'fa-robot', title: 'AI Class Assistant', text: 'Smart help for teachers and students.' },
 ];
