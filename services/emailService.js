@@ -156,4 +156,23 @@ async function sendAnnouncementBulk(recipients, { title, message }) {
 
 const isEmailConfigured = () => !!(process.env.BREVO_API_KEY && process.env.MAIL_FROM);
 
-module.exports = { sendAttendanceNotification, sendClassEndedNotification, sendAnnouncementBulk, isEmailConfigured };
+async function sendGateNotification({ parentEmail, studentFirstName, studentLastName, type, date, time }) {
+  if (!canSend('sendGateNotification', parentEmail)) return;
+  const entered = type === 'entry';
+  try {
+    await sendMail({
+      to: parentEmail,
+      subject: `${entered ? 'Arrived at' : 'Left'} School: ${studentFirstName} ${studentLastName}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto;">
+          <h2 style="color: #2563eb;">Gate ${entered ? 'Entry' : 'Exit'}</h2>
+          <p><strong>${studentFirstName} ${studentLastName}</strong> ${entered ? 'entered' : 'left'} the school.</p>
+          <p style="color:#6b7280;">${date} · ${formatTimeString12hr(time)}</p>
+          <p style="margin-top: 20px; font-size: 0.85rem; color: #6b7280;">This is an automated message from the school attendance system.</p>
+        </div>`,
+    });
+  } catch (err) {
+    console.error('Failed to send gate email:', err.message);
+  }
+}
+module.exports = { sendAttendanceNotification, sendClassEndedNotification, sendAnnouncementBulk, isEmailConfigured, sendGateNotification };

@@ -20,25 +20,30 @@ function ScanModal({ open, onClose, onDone }) {
       sc.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, onScan, () => {})
         .catch(() => setErr('Could not access camera. Please allow camera permission.'));
 
-    async function onScan(text) {
-      if (busy || cancelled) return;
-      busy = true;
-      await sc.stop().catch(() => {});
-      setStatus('Marking attendance…');
-      try {
-        const d = await api('/api/attend/scan', { method: 'POST', body: { code: text } });
-        if (!d.success) {
-          setErr(d.generalError || 'Could not mark attendance.'); setStatus('');
-          busy = false; start(); return;
-        }
-        setStatus(`Marked as ${d.status}${d.subject_name ? ` for ${d.subject_name}` : ''} at ${fmt12(d.time_in)}`);
-        onDone(d);
-        setTimeout(onClose, 1500);
-      } catch {
-        setErr('Something went wrong. Please try again.'); setStatus('');
-        busy = false; start();
-      }
+  async function onScan(text) {
+  if (busy || cancelled) return;
+  busy = true;
+  await sc.stop().catch(() => {});
+  setStatus('Marking attendance…');
+  try {
+    const isGate = text.trim().toUpperCase().startsWith('GATE-');
+    const d = await api(isGate ? '/api/gate/scan' : '/api/attend/scan', { method: 'POST', body: { code: text } });
+    if (!d.success) {
+      setErr(d.generalError || 'Could not mark attendance.'); setStatus('');
+      busy = false; start(); return;
     }
+    if (isGate) {
+      setStatus(`${d.type === 'entry' ? 'Entry' : 'Exit'} recorded at ${fmt12(d.time)}`);
+    } else {
+      setStatus(`Marked as ${d.status}${d.subject_name ? ` for ${d.subject_name}` : ''} at ${fmt12(d.time_in)}`);
+      onDone(d);
+    }
+    setTimeout(onClose, 1500);
+  } catch {
+    setErr('Something went wrong. Please try again.'); setStatus('');
+    busy = false; start();
+  }
+}
 
     start();
     return () => { cancelled = true; sc.stop().then(() => sc.clear()).catch(() => {}); };
