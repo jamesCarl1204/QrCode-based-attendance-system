@@ -1,7 +1,6 @@
 const { pool, queryOne } = require('../config/db');
 
 
-// INSERT IGNORE so two simultaneous first-loads can't create duplicates
 const createQrIfMissing = (type, code) =>
   pool.query('INSERT IGNORE INTO gate_qr (type, code) VALUES (?, ?)', [type, code]);
 
@@ -10,7 +9,6 @@ const setQrCode = (type, code) => pool.query('UPDATE gate_qr SET code = ? WHERE 
 const findQrByCode = (code) => queryOne('SELECT type FROM gate_qr WHERE code = ?', [code]);
 
 /* ---------- logs ---------- */
-// Student's latest gate log for a given day (decides what they may scan next)
 const lastLog = (studentId, date) =>
   queryOne(
     'SELECT type, scan_time FROM gate_logs WHERE student_id = ? AND scan_date = ? ORDER BY id DESC LIMIT 1',
@@ -33,6 +31,13 @@ async function listByDate(date) {
     [date]
   );
   return rows;
+}
+
+async function getQrCodes() {
+  const [rows] = await pool.query('SELECT type, code FROM gate_qr');
+  const out = { entry: null, exit: null };
+  rows.forEach((r) => { out[r.type] = r.code; });
+  return out;
 }
 
 module.exports = { getQrCodes, createQrIfMissing, setQrCode, findQrByCode, lastLog, insertLog, listByDate };
