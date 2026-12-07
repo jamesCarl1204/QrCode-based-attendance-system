@@ -32,9 +32,8 @@ async function deleteStudent(req, res) {
   try {
     const student = await studentModel.findById(req.params.id);
     if (!student) return fail(res, 404, 'Student not found.');
-    const doc = await studentModel.findDocumentById(student.id);
    await studentModel.deleteCascade(student.id);
-  
+  if (doc?.document_key) storage.deleteDocument(doc.document_key);
     return res.json({ success: true });
   } catch (err) {
     return serverError(res, 'Admin delete student error', err);

@@ -39,13 +39,14 @@ const setStatus = (id, status) =>
 
 async function listAll() {
   const [rows] = await pool.query(
-    `SELECT id, student_id_number, reference_no, status, first_name, middle_name, last_name, email, parent_email, created_at
+    `SELECT id, student_id_number, reference_no, status, first_name, middle_name, last_name,
+            email, parent_email, created_at,
+            (document_key IS NOT NULL AND document_key <> '') AS has_document
      FROM students
      ORDER BY (status = 'pending') DESC, created_at DESC`
   );
   return rows;
 }
-
 async function count() {
   const row = await queryOne('SELECT COUNT(*) AS n FROM students');
   return row.n;

@@ -4,7 +4,6 @@ const { loginLimiter, registerLimiter, forgotPasswordLimiter } = require('../mid
 const uploadDoc = require('../middleware/upload');
 
 router.post('/register/student', registerLimiter, uploadDoc('document'), auth.registerStudent);
-router.post('/register/student', registerLimiter, auth.registerStudent);
 router.post('/login/student', loginLimiter, auth.loginStudent);
 router.post('/login/teacher', loginLimiter, auth.loginTeacher);
 router.post('/forgot-password/student', forgotPasswordLimiter, auth.forgotPasswordStudent);
