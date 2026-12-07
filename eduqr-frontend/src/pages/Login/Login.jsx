@@ -171,9 +171,7 @@ const submitRegister = async (e) => {
     if (file.size > 2 * 1024 * 1024) { setErrors({ document: 'File is too large (max 2 MB).' }); return; }
     const fd = new FormData();
     Object.entries(trimKeys(reg, REG_TRIM)).forEach(([k, v]) => fd.append(k, v));
-    fd.append('password', reg.password);
-    fd.append('confirmPassword', reg.confirmPassword);
-    fd.append('document', file);
+   fd.append('document', file);
     const d = await api('/api/register/student', { method: 'POST', body: fd });
     if (d.success) { setReg(EMPTY_REG); setDocFile(null); setView('registered'); }
     else {
