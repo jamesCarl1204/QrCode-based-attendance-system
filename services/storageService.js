@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+const { Upload } = require('@aws-sdk/lib-storage');
 
 const s3 = new S3Client({
   region: process.env.B2_REGION,
@@ -21,15 +22,13 @@ function detectType(buf) {
   return null;
 }
 
+
 async function uploadDocument(buffer, { mime, ext }) {
   const key = `student-docs/${crypto.randomUUID()}.${ext}`;
-  await s3.send(new PutObjectCommand({
-    Bucket: Bucket(),
-    Key: key,
-    Body: buffer,
-    ContentLength: buffer.length,
-    ContentType: mime,
-  }));
+  await new Upload({
+    client: s3,
+    params: { Bucket: Bucket(), Key: key, Body: buffer, ContentType: mime },
+  }).done();
   return key;
 }
 
