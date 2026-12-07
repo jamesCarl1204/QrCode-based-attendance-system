@@ -6,12 +6,8 @@ const s3 = new S3Client({
   region: process.env.B2_REGION,
   endpoint: process.env.B2_ENDPOINT,
   credentials: { accessKeyId: process.env.B2_KEY_ID, secretAccessKey: process.env.B2_APP_KEY },
-  // needed for Backblaze with newer AWS SDK versions
-  requestChecksumCalculation: 'WHEN_REQUIRED',
-  responseChecksumValidation: 'WHEN_REQUIRED',
 });
 const Bucket = () => process.env.B2_BUCKET;
-
 // Checks the real file bytes, not the extension
 function detectType(buf) {
   if (buf.length < 4) return null;
@@ -29,7 +25,6 @@ async function uploadDocument(buffer, { mime, ext }) {
     Key: key,
     Body: buffer,
     ContentType: mime,
-    ContentLength: buffer.length,
   }));
   return key;
 }
