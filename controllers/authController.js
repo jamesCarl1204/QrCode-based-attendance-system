@@ -40,6 +40,8 @@ async function registerStudent(req, res) {
       return fieldErrors(res, 400, { studentIdNumber: 'This student ID number is already registered.' });
     }
 
+    console.log('upload debug:', req.file.size, req.file.buffer.length, docType.mime);
+
     documentKey = await storage.uploadDocument(req.file.buffer, docType);
 
     await studentModel.create({
