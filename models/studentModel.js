@@ -68,5 +68,5 @@ const deleteCascade = (id) =>
 
 module.exports = {
   findForLogin, findIdByEmail, findIdByStudentNumber, findIdByReferenceNo, findContactById, findById,
-  create, updatePasswordByEmail, setStatus, listAll, count, deleteCascade, listContactEmails
+  create, updatePasswordByEmail, setStatus, listAll, count, deleteCascade, listContactEmails, findDocumentById
 };
