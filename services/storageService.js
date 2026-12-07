@@ -23,7 +23,13 @@ function detectType(buf) {
 
 async function uploadDocument(buffer, { mime, ext }) {
   const key = `student-docs/${crypto.randomUUID()}.${ext}`;
-  await s3.send(new PutObjectCommand({ Bucket: Bucket(), Key: key, Body: buffer, ContentType: mime }));
+  await s3.send(new PutObjectCommand({
+    Bucket: Bucket(),
+    Key: key,
+    Body: buffer,
+    ContentLength: buffer.length,
+    ContentType: mime,
+  }));
   return key;
 }
 
@@ -32,5 +38,6 @@ const getDocumentUrl = (key) =>
 
 const deleteDocument = (key) =>
   s3.send(new DeleteObjectCommand({ Bucket: Bucket(), Key: key })).catch((e) => console.error('B2 delete error:', e.message));
+
 
 module.exports = { detectType, uploadDocument, getDocumentUrl, deleteDocument };
