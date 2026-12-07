@@ -16,14 +16,17 @@ const findContactById = (id) =>
 
 const findById = (id) => queryOne('SELECT id FROM students WHERE id = ?', [id]);
 
-async function create({ studentIdNumber, referenceNo, firstName, middleName, lastName, email, hashedPassword, parentEmail }) {
+async function create({ studentIdNumber, documentKey, documentMime, firstName, middleName, lastName, email, hashedPassword, parentEmail }) {
   const [result] = await pool.query(
-    `INSERT INTO students (student_id_number, reference_no, first_name, middle_name, last_name, email, password, parent_email, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
-    [studentIdNumber, referenceNo, firstName, middleName, lastName, email, hashedPassword, parentEmail]
+    `INSERT INTO students (student_id_number, document_key, document_mime, first_name, middle_name, last_name, email, password, parent_email, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+    [studentIdNumber, documentKey, documentMime, firstName, middleName, lastName, email, hashedPassword, parentEmail]
   );
   return result.insertId;
 }
+
+const findDocumentById = (id) =>
+  queryOne('SELECT document_key, document_mime FROM students WHERE id = ?', [id]);
 
 const updatePasswordByEmail = (email, hashedPassword) =>
   pool.query('UPDATE students SET password = ? WHERE email = ?', [hashedPassword, email]);

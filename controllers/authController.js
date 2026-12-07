@@ -3,8 +3,8 @@ const studentModel = require('../models/studentModel');
 const teacherModel = require('../models/teacherModel');
 const { isValidEmail,generateReferenceNo } = require('../utils/helpers');
 const { fail, fieldErrors, serverError } = require('../utils/response');
+const storage = require('../services/storageService')
 
-/* ---------- register (student) ---------- */
 async function registerStudent(req, res) {
  const {
     studentIdNumber, firstName, middleName, lastName,
@@ -22,8 +22,16 @@ async function registerStudent(req, res) {
   if (!parentEmail || !parentEmail.trim()) errors.parentEmail = "Parent's email is required.";
   else if (!isValidEmail(parentEmail)) errors.parentEmail = "Enter a valid parent's email address.";
 
+  let docType = null;
+
+  if (!req.file) errors.document = 'Proof document (JPG, PNG, or PDF) is required.';
+  else {
+    docType = storage.detectType(req.file.buffer);
+    if (!docType) errors.document = 'Only JPG, PNG, or PDF files are allowed.';
+  }
   if (Object.keys(errors).length > 0) return fieldErrors(res, 400, errors);
 
+    let documentKey = null;
   try {
     if (await studentModel.findIdByEmail(email.trim())) {
       return fieldErrors(res, 400, { email: 'An account with this email already exists.' });
@@ -31,17 +39,13 @@ async function registerStudent(req, res) {
     if (await studentModel.findIdByStudentNumber(studentIdNumber.trim())) {
       return fieldErrors(res, 400, { studentIdNumber: 'This student ID number is already registered.' });
     }
-    
 
-      let referenceNo;
-    for (let attempt = 0; attempt < 5; attempt++) {
-      referenceNo = generateReferenceNo();
-      if (!(await studentModel.findIdByReferenceNo(referenceNo))) break;
-    }
+    documentKey = await storage.uploadDocument(req.file.buffer, docType);
 
     await studentModel.create({
       studentIdNumber: studentIdNumber.trim(),
-      referenceNo,
+      documentKey,
+      documentMime: docType.mime,
       firstName: firstName.trim(),
       middleName: middleName ? middleName.trim() : null,
       lastName: lastName.trim(),
@@ -50,11 +54,9 @@ async function registerStudent(req, res) {
       parentEmail: parentEmail.trim(),
     });
 
-    return res.json({ success: true, pending: true, referenceNo });
-    
-    req.session.user = { id, role: 'student', email: email.trim(), firstName: firstName.trim() };
-    return res.json({ success: true });
+    return res.json({ success: true, pending: true });
   } catch (err) {
+    if (documentKey) storage.deleteDocument(documentKey); // don't leave orphan files
     return serverError(res, 'Registration error', err);
   }
 }

@@ -7,6 +7,18 @@ const attendanceModel = require('../models/attendanceModel');
 const { isValidEmail, toPHDate, calcRate } = require('../utils/helpers');
 const { fail, fieldErrors, serverError } = require('../utils/response');
 const emailService = require('../services/emailService');
+const storage = require('../services/storageService');
+
+
+async function getStudentDocument(req, res) {
+  try {
+    const doc = await studentModel.findDocumentById(req.params.id);
+    if (!doc || !doc.document_key) return fail(res, 404, 'No document uploaded.');
+    return res.json({ success: true, url: await storage.getDocumentUrl(doc.document_key), mime: doc.document_mime });
+  } catch (err) {
+    return serverError(res, 'Admin get document error', err);
+  }
+}
 /* ---------- students ---------- */
 async function listStudents(req, res) {
   try {
@@ -20,6 +32,9 @@ async function deleteStudent(req, res) {
   try {
     const student = await studentModel.findById(req.params.id);
     if (!student) return fail(res, 404, 'Student not found.');
+    const doc = await studentModel.findDocumentById(student.id);
+   await studentModel.deleteCascade(student.id);
+    if (doc?.document_key) storage.deleteDocument(doc.document_key);
     await studentModel.deleteCascade(student.id);
     return res.json({ success: true });
   } catch (err) {
@@ -219,5 +234,5 @@ async function setStudentStatus(req, res) {
 
 module.exports = {
   listStudents, deleteStudent, setStudentStatus, listTeachers, deleteTeacher, createTeacher,
-  listClasses, classDetail, deleteClass, sendAnnouncement
+  listClasses, classDetail, deleteClass, sendAnnouncement, getStudentDocument
 };

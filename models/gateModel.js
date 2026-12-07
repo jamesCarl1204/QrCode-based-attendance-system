@@ -1,12 +1,5 @@
 const { pool, queryOne } = require('../config/db');
 
-/* ---------- gate QR codes (one for entry, one for exit) ---------- */
-async function getQrCodes() {
-  const [rows] = await pool.query('SELECT type, code FROM gate_qr');
-  const out = {};
-  rows.forEach((r) => { out[r.type] = r.code; });
-  return out;
-}
 
 // INSERT IGNORE so two simultaneous first-loads can't create duplicates
 const createQrIfMissing = (type, code) =>

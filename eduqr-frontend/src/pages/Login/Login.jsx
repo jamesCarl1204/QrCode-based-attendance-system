@@ -4,7 +4,7 @@ import { api, homeFor } from '../../api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { SiteNav } from '../Landing/Landing.jsx';
 import s from './Login.module.css';
-
+import { compressImage } from '../../utils.js';
 /* ---------- constants ---------- */
 const EMPTY_LOGIN = { email: '', password: '' };
 const EMPTY_REG = {
@@ -110,8 +110,7 @@ export default function Login() {
   const [success, setSuccess] = useState('');
   const [errors, setErrors] = useState({});
   const [logoOk, setLogoOk] = useState(true);
-    const [refNo, setRefNo] = useState('');
-  const [copied, setCopied] = useState(false);
+const [docFile, setDocFile] = useState(null);
 
   const [login, setLogin] = useState(EMPTY_LOGIN);
   const [reg, setReg] = useState(EMPTY_REG);
@@ -123,23 +122,10 @@ export default function Login() {
   useEffect(() => { document.documentElement.setAttribute('data-theme', 'light'); }, []);
 
   const clearMessages = () => { setGeneral(''); setSuccess(''); setErrors({}); };
-  const go = (next) => { clearMessages(); setReg(EMPTY_REG); setForgot(EMPTY_FORGOT); setView(next); };
+ const go = (next) => { clearMessages(); setReg(EMPTY_REG); setForgot(EMPTY_FORGOT); setDocFile(null); setView(next); };
   const pickRole = (r) => { clearMessages(); setRole(r); };
   
-    const copyRef = async () => {
-    try {
-      await navigator.clipboard.writeText(refNo);
-    } catch {
-      const t = document.createElement('textarea');
-      t.value = refNo;
-      document.body.appendChild(t);
-      t.select();
-      document.execCommand('copy');
-      t.remove();
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+    
   // Wires an input to its form state + server error, and clears that error while typing.
   const bind = (form, setForm, key) => ({
     value: form[key],
@@ -170,10 +156,36 @@ export default function Login() {
     }
   };
 
-  const afterAuth = async () => {
+const afterAuth = async () => {
     const me = await refresh();
     navigate(homeFor(me?.role), { replace: true });
   };
+
+const submitRegister = async (e) => {
+  e.preventDefault();
+  clearMessages();
+  if (!docFile) { setErrors({ document: 'Proof document is required.' }); return; }
+  setBusy(true);
+  try {
+    const file = await compressImage(docFile);
+    if (file.size > 2 * 1024 * 1024) { setErrors({ document: 'File is too large (max 2 MB).' }); return; }
+    const fd = new FormData();
+    Object.entries(trimKeys(reg, REG_TRIM)).forEach(([k, v]) => fd.append(k, v));
+    fd.append('password', reg.password);
+    fd.append('confirmPassword', reg.confirmPassword);
+    fd.append('document', file);
+    const d = await api('/api/register/student', { method: 'POST', body: fd });
+    if (d.success) { setReg(EMPTY_REG); setDocFile(null); setView('registered'); }
+    else {
+      if (d.generalError) setGeneral(d.generalError);
+      if (d.errors) setErrors(d.errors);
+    }
+  } catch {
+    setGeneral('Unable to reach the server. Please try again.');
+  } finally {
+    setBusy(false);
+  }
+};
 
 const solo = view === 'register' || view === 'registered'; // single card, no banner
 
@@ -225,12 +237,7 @@ const solo = view === 'register' || view === 'registered'; // single card, no ba
                   <BackButton onClick={() => go('login')} />
                   <FormHead title="Create Student Account" sub="Register to join your class and track your attendance" />
                   <Alerts general={general} />
-                   <form onSubmit={submit('/api/register/student', trimKeys(reg, REG_TRIM), (d) => {
-                   setReg(EMPTY_REG);
-                   setRefNo(d.referenceNo);
-                   setCopied(false);
-                   setView('registered');
-                  })}>
+                  <form onSubmit={submitRegister}>
                     <div className={s.regGrid}>
                       {REG_FIELDS.map((f) => (
                         <div key={f.key} className={f.full ? s.span2 : undefined}>
@@ -239,6 +246,19 @@ const solo = view === 'register' || view === 'registered'; // single card, no ba
                             {...bind(reg, setReg, f.key)} />
                         </div>
                       ))}
+                      <div className={s.span2}>
+                 <label className={s.label} htmlFor="regDoc">Proof document (JPG, PNG, or PDF)</label>
+                 <input
+                id="regDoc"
+                type="file"
+                accept="image/jpeg,image/png,application/pdf"
+                className={`${s.fileInput} ${errors.document ? s.inputErr : ''}`}
+                onChange={(e) => { setDocFile(e.target.files[0] || null); setErrors((p) => ({ ...p, document: '' })); }}
+                />
+               <p className={`${s.note} ${errors.document ? s.noteErr : ''}`}>
+               {errors.document || 'Student ID, enrollment form, or any proof that you are a student. Max 2 MB.'}
+              </p>
+            </div>
                     </div>
                     <SubmitButton busy={busy} busyText="Creating account…">Create Account</SubmitButton>
                   </form>
@@ -265,29 +285,19 @@ const solo = view === 'register' || view === 'registered'; // single card, no ba
                   </form>
                 </>
               )}
-              {view === 'registered' && (
+             
+             {view === 'registered' && (
            <div className={s.doneBox}>
             <div className={s.doneIcon}><i className="fa-solid fa-circle-check" /></div>
             <h2>Registration submitted</h2>
-            <p>
-             Save your reference number and present it to the admin for verification.
-              You can log in once your account is approved.
-             </p>
+            <p>The admin will review your document. You can log in once your account is approved.</p>
+            <button type="button" className={s.submit} onClick={() => go('login')}>
+             Back to login <i className={`fa-solid fa-arrow-right ${s.submitArrow}`} />
+            </button>
+           </div>
+            )}
 
-          <div className={s.refBox}>
-           <span className={s.refLabel}>Your reference number</span>
-           <strong className={s.refCode}>{refNo}</strong>
-             <button type="button" className={s.copyBtn} onClick={copyRef}>
-              <i className={`fa-solid ${copied ? 'fa-check' : 'fa-copy'}`} /> {copied ? 'Copied!' : 'Copy'}
-             </button>
-          </div>
-
-          <button type="button" className={s.submit} onClick={() => go('login')}>
-         Back to login <i className={`fa-solid fa-arrow-right ${s.submitArrow}`} />
-         </button>
-         </div>
-        )}
-            </div>
+           </div>
 
             {view === 'login' && (
               <div className={s.cardFoot}>

@@ -853,3 +853,26 @@
   background: var(--sky-dark);
   color: #fff;
 }
+
+.fileInput
+{
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+.fileInput::file-selector-button
+{
+  margin-right: 10px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--sky-dark);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
