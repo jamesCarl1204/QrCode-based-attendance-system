@@ -1,6 +1,5 @@
 .page
 {
-  --bg: #eef5fc;
   --card: #ffffff;
   --ink: #0f172a;
   --soft: #334155;
@@ -9,7 +8,6 @@
   --field: #f8fafc;
   --sky: #0ea5e9;
   --sky-dark: #0284c7;
-  --blue: #2563eb;
   --err: #dc2626;
   --err-bg: #fee2e2;
   --err-ink: #b91c1c;
@@ -802,56 +800,6 @@
   font-size: 0.85rem;
   line-height: 1.6;
   color: var(--muted);
-}
-.refBox
-{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 18px 16px;
-  margin-bottom: 20px;
-  border: 1px dashed #94a3b8;
-  border-radius: 14px;
-  background: var(--field);
-}
-.refLabel
-{
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.refCode
-{
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 1.7rem;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  user-select: all;
-  word-break: break-all;
-}
-.copyBtn
-{
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  border: 1px solid var(--sky-dark);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--sky-dark);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.copyBtn:hover
-{
-  background: var(--sky-dark);
-  color: #fff;
 }
 
 .fileInput
