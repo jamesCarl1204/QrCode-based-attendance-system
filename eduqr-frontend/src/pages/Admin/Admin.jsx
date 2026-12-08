@@ -93,7 +93,8 @@ export default function Admin() {
         onConfirmDeleteTeacher={() => remove(`/api/admin/teachers/${delTeacher.id}`, async () => { await loadTeachers(); await loadClasses(); }, () => setDelTeacher(null))}
         onCancelDeleteClass={() => setDelClass(null)}
         onConfirmDeleteClass={() => remove(`/api/admin/classes/${delClass.id}`, loadClasses, () => setDelClass(null))}
-      />
+        onStatusStudent={setStudentStatus}
+     />
     </>
   );
 }

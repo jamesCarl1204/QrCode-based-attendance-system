@@ -10,6 +10,7 @@ export default function AdminModals({
   busy,
   onCloseStudent,
   onCloseTeacher,
+  onStatusStudent,
   onCancelDeleteStudent,
   onConfirmDeleteStudent,
   onCancelDeleteTeacher,
@@ -19,8 +20,9 @@ export default function AdminModals({
 }) {
   return (
     <>
-      <InfoModal item={viewStudent} eyebrow="STUDENT INFORMATION" idLabel="Student ID" idKey="studentIdNumber" onClose={onCloseStudent} />
-      <InfoModal item={viewTeacher} eyebrow="TEACHER INFORMATION" idLabel="Teacher ID" idKey="teacherIdNumber" onClose={onCloseTeacher} />
+<InfoModal item={viewStudent} eyebrow="STUDENT INFORMATION" idLabel="Student ID" idKey="studentIdNumber"
+  onClose={onCloseStudent} onStatus={onStatusStudent} />
+        <InfoModal item={viewTeacher} eyebrow="TEACHER INFORMATION" idLabel="Teacher ID" idKey="teacherIdNumber" onClose={onCloseTeacher} />
 
       <ConfirmDelete open={!!delStudent} eyebrow="DELETE STUDENT" title="Delete this student?" label="Delete student" busy={busy}
         onCancel={onCancelDeleteStudent}
