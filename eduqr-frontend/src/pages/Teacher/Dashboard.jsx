@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Filler, Tooltip } from 'chart.js';
 import { Line, Doughnut } from 'react-chartjs-2';
 import s from '../../styles/Portal.module.css';
@@ -11,6 +12,9 @@ const TICK = '#94a3b8';
 // Pass real numbers via the `stats` prop once you add that endpoint.
 export default function Dashboard({ classes, onGoClasses, stats = {} }) {
   const active = classes.filter((c) => !c.archived).length;
+  const [weeklyClass, setWeeklyClass] = useState('all');
+  const selectedWeekly = weeklyClass === 'all' ? (stats.weekly || []) : (stats.weeklyByClass?.[weeklyClass] || Array(7).fill(null));
+  const selectedClassName = weeklyClass === 'all' ? 'All classes' : (classes.find((c) => String(c.id) === String(weeklyClass))?.subject || 'Selected class');
   const dash = (v) => (v === undefined || v === null ? '—' : v);
 
   return (
@@ -32,13 +36,29 @@ export default function Dashboard({ classes, onGoClasses, stats = {} }) {
 
       <div className={s.dashRow}>
         <div className={s.panel}>
-          <h3 className={s.panelTitle}>Weekly Attendance Trends</h3>
-          <p className={s.panelSub}>Average check-in performance over the past week</p>
+          <div className={s.weeklyHead}>
+            <div>
+              <span className={s.weeklyEyebrow}>ATTENDANCE OVERVIEW</span>
+              <h3 className={s.panelTitle}>Weekly Attendance Trends</h3>
+              <p className={s.panelSub}>Present students by day · Monday to Sunday</p>
+            </div>
+            <label className={s.weeklyFilter}>
+              <span>Class</span>
+              <select value={weeklyClass} onChange={(e) => setWeeklyClass(e.target.value)} aria-label="Filter weekly attendance by class">
+                <option value="all">All classes</option>
+                {classes.filter((c) => !c.archived).map((c) => <option key={c.id} value={c.id}>{c.subject}{c.section ? ` · ${c.section}` : ''}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className={s.weeklySummary}>
+            <div><span className={s.weeklySummaryLabel}>Showing</span><strong>{selectedClassName}</strong></div>
+            <span className={s.weeklyMetric}><i className="fa-solid fa-chart-line" /> {selectedWeekly.filter((v) => v !== null).length} active days</span>
+          </div>
           <div className={s.chartBox}>
             <Line
-              data={{ labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ data: stats.weekly || [], borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.1)', borderWidth: 3, fill: true, tension: 0.4, pointBackgroundColor: '#22c55e' }] }}
-              options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-                scales: { y: { min: 0, max: 100, grid: { color: GRID }, ticks: { color: TICK } }, x: { grid: { display: false }, ticks: { color: TICK } } } }} />
+              data={{ labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ label: 'Present rate', data: selectedWeekly, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.10)', borderWidth: 3, fill: true, tension: 0.35, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#2563eb', pointBorderColor: '#fff', pointBorderWidth: 2, spanGaps: false }] }}
+              options={{ responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => ` Present: ${ctx.parsed.y}%` } } },
+                scales: { y: { min: 0, max: 100, grid: { color: GRID }, ticks: { color: TICK, callback: (value) => `${value}%` } }, x: { grid: { display: false }, ticks: { color: TICK } } } }} />
           </div>
         </div>
         <div className={s.panel}>
