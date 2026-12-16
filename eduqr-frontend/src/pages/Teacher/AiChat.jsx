@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, createElement as h, useEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
 import s from '../../styles/Portal.module.css';
 import { GREETING, ACTION_PROMPTS } from './teacher.constants.js';
