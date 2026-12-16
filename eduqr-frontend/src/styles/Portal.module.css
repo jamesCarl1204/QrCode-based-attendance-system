@@ -3404,3 +3404,569 @@
     width: 100%;
   }
 }
+
+/* =====================================================================
+   UI REFRESH — shared ng Student / Teacher / Admin
+   IDIKIT SA PINAKABABA ng Portal.module.css. Walang binago sa taas.
+   ===================================================================== */
+
+/* ---------- Navbar ---------- */
+.navbar
+{
+  box-shadow: 0 1px 0 var(--border);
+}
+.pageTitle
+{
+  font-size: 1.3rem;
+}
+.toggleBtn, .themeBtn, .navClock
+{
+  background: var(--panel);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.btn
+{
+  border-radius: 10px;
+}
+.btnOutline
+{
+  background: var(--panel);
+}
+.logoutBtn
+{
+  font-weight: 700;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar
+{
+  background: var(--sidebar-bg);
+}
+.brandIcon
+{
+  border-radius: 14px;
+}
+.sidebarLink
+{
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.sidebarLink:hover
+{
+  background: var(--hover);
+  color: var(--text-strong);
+}
+.sidebarLink.active, .sidebarLink.active:hover
+{
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+  color: #fff;
+}
+
+/* Desktop: icon rail (82px). Pindutin ang hamburger para lumawak at lumabas ang labels.
+   Mobile (<=768px): walang binago, drawer pa rin. */
+@media (min-width: 769px)
+{
+  .sidebar
+  {
+    width: 84px;
+    padding: 18px 14px;
+  }
+  .sidebar .profileMeta, .sidebar .sidebarTag
+  {
+    display: none;
+  }
+  .sidebar .sidebarBrand
+  {
+    justify-content: center;
+    padding: 4px 0 16px;
+  }
+  .sidebar .sidebarLink
+  {
+    justify-content: center;
+    height: 48px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .sidebar .sidebarLink .linkIcon
+  {
+    width: auto;
+    font-size: 1.05rem;
+  }
+
+  .sidebar.collapsed
+  {
+    width: 250px;
+    padding: 18px 14px;
+    opacity: 1;
+    border-right-color: var(--border);
+  }
+  .sidebar.collapsed .profileMeta
+  {
+    display: block;
+  }
+  .sidebar.collapsed .sidebarTag
+  {
+    display: inline-block;
+  }
+  .sidebar.collapsed .sidebarBrand
+  {
+    justify-content: flex-start;
+    padding: 4px 6px 18px;
+  }
+  .sidebar.collapsed .sidebarLink
+  {
+    justify-content: flex-start;
+    height: auto;
+    padding: 10px 14px;
+    gap: 12px;
+    font-size: 0.88rem;
+  }
+  .sidebar.collapsed .sidebarLink .linkIcon
+  {
+    width: 20px;
+  }
+}
+
+/* ---------- Cards, tabs, modals ---------- */
+.panel, .tableWrap, .sessionCard, .subjectCard
+{
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.subjectCard:hover
+{
+  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.22);
+}
+.tabs
+{
+  background: var(--hover);
+  border-radius: 14px;
+}
+.tabs .tabBtn.active
+{
+  background: var(--panel);
+  color: var(--text-strong);
+  border-color: var(--border);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+.modal
+{
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.35);
+}
+
+/* ---------- People tables (Admin: Students / Teachers) ---------- */
+.dtHead
+{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.dtDesc
+{
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.dtBanner
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.dtBannerDot
+{
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+.dtToolbar
+{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.dtSearch
+{
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 560px;
+}
+.dtSearchIcon
+{
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.dtSearch input
+{
+  width: 100%;
+  padding: 0.7rem 0.9rem 0.7rem 2.4rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+.dtSearch input:focus
+{
+  outline: none;
+  border-color: var(--brand);
+  background: var(--panel);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.dtTabs
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--hover);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.dtTab
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dtTab:hover
+{
+  color: var(--text-strong);
+}
+.dtTabActive, .dtTabActive:hover
+{
+  background: var(--panel);
+  color: var(--text-strong);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+.dtTabDot
+{
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.dtDotPending
+{
+  background: #f59e0b;
+}
+.dtDotApproved
+{
+  background: #22c55e;
+}
+.dtDotRejected
+{
+  background: #f43f5e;
+}
+.dtCard
+{
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.dtScroll
+{
+  overflow-x: auto;
+}
+.dtTable
+{
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+.dtTable th
+{
+  text-align: left;
+  padding: 16px 24px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.dtTable th.dtThRight
+{
+  text-align: right;
+}
+.dtTable td
+{
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+.dtTable tbody tr:last-child td
+{
+  border-bottom: none;
+}
+.dtTable tbody tr:hover
+{
+  background: var(--hover);
+}
+.dtTable tbody .dtRowPending, .dtTable tbody .dtRowPending:hover
+{
+  background: rgba(245, 158, 11, 0.07);
+}
+.dtSortable
+{
+  cursor: pointer;
+  user-select: none;
+}
+.dtSortable:hover
+{
+  color: var(--text-strong);
+}
+.dtPerson
+{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.dtAvatar
+{
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--hover);
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.dtAvatarPending
+{
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #92400e;
+}
+.dtPersonText
+{
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dtPersonText strong
+{
+  color: var(--text-strong);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+.dtPersonText span
+{
+  color: var(--muted);
+  font-size: 0.84rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dtIdPill
+{
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--hover);
+  border: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.dtPill
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.dtPill::before
+{
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dtPillPending
+{
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+.dtPillApproved
+{
+  color: #15803d;
+  background: rgba(34, 197, 94, 0.13);
+  border-color: rgba(34, 197, 94, 0.32);
+}
+.dtPillRejected
+{
+  color: #be123c;
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+:global(html[data-theme="dark"]) .dtPillPending, :global(html[data-theme="dark"]) .dtBanner
+{
+  color: #fbbf24;
+}
+:global(html[data-theme="dark"]) .dtPillApproved
+{
+  color: #4ade80;
+}
+:global(html[data-theme="dark"]) .dtPillRejected
+{
+  color: #fb7185;
+}
+:global(html[data-theme="dark"]) .dtAvatarPending
+{
+  color: #fbbf24;
+}
+.dtActions
+{
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+.dtBtn
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.dtBtn:hover
+{
+  background: var(--hover);
+}
+.dtBtn:active
+{
+  transform: scale(0.97);
+}
+.dtBtn:disabled
+{
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.dtBtnApprove, .dtBtnApprove:hover
+{
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+  color: #fff;
+}
+.dtBtnApprove:hover
+{
+  filter: brightness(1.15);
+}
+.dtBtnReject
+{
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.35);
+}
+.dtBtnReject:hover
+{
+  background: rgba(220, 38, 38, 0.07);
+}
+.dtBtnDelete
+{
+  color: var(--muted);
+}
+.dtPager
+{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.dtPagerBtns
+{
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 640px)
+{
+  .dtToolbar
+  {
+    padding: 12px;
+  }
+  .dtTabs
+  {
+    width: 100%;
+  }
+  .dtTab
+  {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 8px;
+  }
+  .dtTable th, .dtTable td, .dtPager
+  {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}

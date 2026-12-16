@@ -7,8 +7,9 @@ import s from '../styles/Portal.module.css';
 export default function PortalLayout({ role, brand, links, active, onSelect, title, headerAction, children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  // Light na ang default (dating dark). Kung may naka-save na choice, iyon pa rin ang susundin.
   const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('eduqr_theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+    try { return localStorage.getItem('eduqr_theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
   });
   const [collapsed, setCollapsed] = useState(false);
   const [clock, setClock] = useState('');
@@ -59,7 +60,9 @@ export default function PortalLayout({ role, brand, links, active, onSelect, tit
             <i className="fa-regular fa-clock" /> <span>{clock || '--:--:-- --'}</span>
           </div>
           {headerAction}
-          <button className={`${s.btn} ${s.btnOutline} ${s.logoutBtn}`} onClick={() => setLogoutOpen(true)}>Log out</button>
+          <button className={`${s.btn} ${s.btnOutline} ${s.logoutBtn}`} onClick={() => setLogoutOpen(true)}>
+            <i className="fa-solid fa-right-from-bracket" /> Log out
+          </button>
         </div>
       </header>
 
@@ -76,6 +79,7 @@ export default function PortalLayout({ role, brand, links, active, onSelect, tit
             {links.map((l) => (
               <button
                 key={l.key}
+                title={l.label}
                 className={`${s.sidebarLink} ${active === l.key ? s.active : ''}`}
                 onClick={() => { onSelect(l.key); closeDrawer(); }}
               >

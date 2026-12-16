@@ -116,3 +116,28 @@ body
 {
   display: none !important;
 }
+
+/* =====================================================================
+   CLEAN LIGHT LOOK — shared ng Student / Teacher / Admin
+   IDIKIT SA PINAKABABA ng global.css (huwag ilagay sa taas, kailangan
+   mauna ang lumang student-portal rules para ito ang manalo).
+   Dark mode: walang binago.
+   ===================================================================== */
+html[data-portal][data-theme="light"]
+{
+  --bg: #f6f8fb;
+  --panel: #ffffff;
+  --panel-2: #f6f8fb;
+  --hover: #eef2f7;
+  --border: #e7ecf2;
+  --border-strong: #d7dfe9;
+  --input-bg: #ffffff;
+  --navbar-bg: rgba(255,255,255,0.92);
+  --sidebar-bg: #ffffff;
+  --brand: #0f1d3a;
+  --brand-strong: #0f1d3a;
+  --brand-text: #0f1d3a;
+  --brand-soft: rgba(15,29,58,0.06);
+  --brand-line: rgba(15,29,58,0.16);
+  --on-brand: #ffffff;
+}

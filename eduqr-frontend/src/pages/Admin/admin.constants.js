@@ -21,16 +21,14 @@ export const TITLES = {
   
 };
 
-
+// type: 'person' = avatar + name + email, 'mono' = ID pill, 'status' = color-coded pill
 export const STUDENT_COLS = [
-  { key: 'name', label: 'Name', sortable: true },
-  { key: 'studentIdNumber', label: 'Student ID', sortable: true },
-  { key: 'email', label: 'Email', sortable: true },
-  { key: 'status', label: 'Status', sortable: true },
-  
+  { key: 'name', label: 'Student', sortable: true, type: 'person' },
+  { key: 'studentIdNumber', label: 'Student ID', sortable: true, type: 'mono' },
+  { key: 'status', label: 'Status', sortable: true, type: 'status' },
 ];
 
 export const TEACHER_COLS = [
-  { key: 'name', label: 'Name', sortable: true }, { key: 'teacherIdNumber', label: 'Teacher ID', sortable: true },
-  { key: 'email', label: 'Email', sortable: true },
+  { key: 'name', label: 'Teacher', sortable: true, type: 'person' },
+  { key: 'teacherIdNumber', label: 'Teacher ID', sortable: true, type: 'mono' },
 ];
