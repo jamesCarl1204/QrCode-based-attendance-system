@@ -82,12 +82,21 @@ export default function GateMonitor() {
   const [data, setData] = useState(null);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const [gateState, setGateState] = useState(null);
+  const [gateActionBusy, setGateActionBusy] = useState(false);
 
   useEffect(() => {
     api('/api/admin/gate/qr')
       .then((d) => { if (d.success) setQr({ entry: d.entry, exit: d.exit }); else toast(d.generalError || 'Could not load gate QR codes.', 'error'); })
       .catch(() => toast('Could not load gate QR codes.', 'error'));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const loadGateState = useCallback(async () => {
+    try {
+      const d = await api('/api/admin/gate/status');
+      if (d.success) setGateState({ is_open: d.is_open, session_id: d.session_id });
+    } catch { /* keep last known state */ }
+  }, []);
 
   const loadLogs = useCallback(async () => {
     try {
@@ -98,9 +107,21 @@ export default function GateMonitor() {
 
   useEffect(() => {
     loadLogs();
-    const id = setInterval(loadLogs, 10000);
+    loadGateState();
+    const id = setInterval(() => { loadLogs(); loadGateState(); }, 10000);
     return () => clearInterval(id);
-  }, [loadLogs]);
+  }, [loadLogs, loadGateState]);
+
+  const changeGateState = async (open) => {
+    setGateActionBusy(true);
+    try {
+      const d = await api(open ? '/api/admin/gate/open' : '/api/admin/gate/close', { method: 'POST' });
+      if (!d.success) { toast(d.generalError || 'Could not update gate status.', 'error'); return; }
+      setGateState({ is_open: d.is_open, session_id: d.session_id });
+      toast(open ? 'Gate opened. Students can now scan.' : 'Gate closed. Scanning is disabled.');
+    } catch { toast('Could not update gate status. Please try again.', 'error'); }
+    finally { setGateActionBusy(false); }
+  };
 
   const regenerate = async (type) => {
     if (!window.confirm(`Regenerate the ${type.toUpperCase()} QR? The printed/displayed one will stop working right away.`)) return;
@@ -128,7 +149,22 @@ export default function GateMonitor() {
     <>
       <div className={s.sectionHeader}>
         <h2>Gate Monitoring</h2>
-        <p>Download the Entry and Exit QR codes and display them at the gate. Parents are emailed after every scan.</p>
+        <p>Open the gate to enable scanning. Each student can record one Entry and one Exit per gate session. Parents are emailed after successful scans.</p>
+      </div>
+
+      <div className={s.panel} style={{ marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+        <div>
+          <h3 className={s.panelTitle}>Gate Status</h3>
+          <p className={s.panelSub} style={{ marginBottom: 0 }}>{gateState === null ? 'Loading gate status…' : gateState.is_open ? 'Open — student Gate QR scans are enabled.' : 'Closed — student Gate QR scans are disabled.'}</p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <strong style={{ color: gateState?.is_open ? '#16a34a' : '#dc2626' }}>{gateState === null ? 'Loading' : gateState.is_open ? 'OPEN' : 'CLOSED'}</strong>
+          {gateState?.is_open ? (
+            <button className={s.btn + ' ' + s.btnDanger} disabled={gateActionBusy} onClick={() => changeGateState(false)}>{gateActionBusy ? 'Please wait…' : 'Close Gate'}</button>
+          ) : (
+            <button className={s.btn + ' ' + s.btnPrimary} disabled={gateActionBusy || gateState === null} onClick={() => changeGateState(true)}>{gateActionBusy ? 'Please wait…' : 'Open Gate'}</button>
+          )}
+        </div>
       </div>
 
       <div className={s.subjectGrid} style={{ marginBottom: 20 }}>

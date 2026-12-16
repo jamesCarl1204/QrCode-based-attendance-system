@@ -60,8 +60,9 @@ function ScanModal({ open, onClose, onDone }) {
 
   return (
     <Modal open={open} onClose={onClose}>
-      <ModalHeader title="Scan Attendance QR" onClose={onClose} />
+      <ModalHeader title="Scan Gate or Class Attendance QR" onClose={onClose} />
       <div className={s.modalBody}>
+        <p className={s.modalDesc}>Use this scanner for both Gate QR (Entry/Exit) and Class Attendance QR.</p>
         <div id="qrReader" style={{ width: '100%' }} />
         <p className={s.fieldError}>{err}</p>
         <p className={s.modalDesc}>{status}</p>
