@@ -62,6 +62,7 @@ const deleteCascade = (id) =>
     await conn.query('DELETE FROM attendance_records WHERE student_id = ?', [id]);
     await conn.query('DELETE FROM class_students WHERE student_id = ?', [id]);
     await conn.query('DELETE FROM students WHERE id = ?', [id]);
+    await conn.query('DELETE FROM gate_logs WHERE student_id = ?', [id]);
   });
 
 
