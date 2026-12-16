@@ -7,7 +7,7 @@ const { fail, serverError } = require('../utils/response');
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TYPES = ['entry', 'exit'];
-const newCode = (type) => \`GATE-\${type.toUpperCase()}-\${crypto.randomBytes(8).toString('hex').toUpperCase()}\`;
+const newCode = (type) => `GATE-${type.toUpperCase()}-${crypto.randomBytes(8).toString('hex').toUpperCase()}`;
 
 async function getQr(req, res) {
   try {
@@ -71,7 +71,7 @@ async function scanGate(req, res) {
     const time = phTime();
     const result = await gateModel.recordScan({ studentId, type, date: today, time });
     if (result.error === 'closed') return fail(res, 403, 'The school gate is currently closed. Scanning is disabled.');
-    if (result.error === 'already_scanned') return fail(res, 409, \`Your \${type} scan is already recorded for this gate session.\`);
+    if (result.error === 'already_scanned') return fail(res, 409, `Your ${type} scan is already recorded for this gate session.`);
     if (result.error === 'missing_entry') return fail(res, 400, 'No Entry scan recorded for this gate session. Scan the Entry QR first.');
     const student = await studentModel.findContactById(studentId);
     if (student) {
