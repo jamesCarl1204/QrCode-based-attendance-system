@@ -93,13 +93,14 @@ async function teacherDashboard(req, res) {
       if (ended) absent += Math.max(0, exp - p - l - abs);  // no scan + session over = absent
 
       if (ended) {
-        const d = (perDay[s.session_date] ||= { attended: 0, expected: 0 });
+        const d = (perDay[s.session_date] ||= { present: 0, attended: 0, expected: 0 });
+        d.present += p;
         d.attended += p + l;
         d.expected += exp;
       }
     });
 
-    const weekly = weekDays.map((d) => (perDay[d]?.expected ? calcRate(perDay[d].attended, perDay[d].expected) : null));
+    const weekly = weekDays.map((d) => (perDay[d]?.expected ? calcRate(perDay[d].present, perDay[d].expected) : null));
     const t = perDay[todayStr];
     const todayRate = t?.expected ? calcRate(t.attended, t.expected) : null;
 
