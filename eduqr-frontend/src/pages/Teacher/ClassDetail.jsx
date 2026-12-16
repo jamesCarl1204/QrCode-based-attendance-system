@@ -8,7 +8,7 @@ import Modal, { ModalHeader, ModalFooter } from '../../components/Modal.jsx';
 import s from '../../styles/Portal.module.css';
 import { TABS } from './teacher.constants.js';
 import { timeRange, statusClass, rateClass } from './teacher.helpers.js';
-import useScanVoice, { VoiceToggle } from './useScanVoice.js';
+import useScanVoice, { VoiceToggle } from './useScanVoice.jsx';
 /* ---------- Overall attendance per student ---------- */
 function SummaryTab({ sessions }) {
   const [rows, setRows] = useState(null);
