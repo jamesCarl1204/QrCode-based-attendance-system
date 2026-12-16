@@ -110,7 +110,6 @@ async function teacherDashboard(req, res) {
     const weeklyByClass = {};
     sessions.forEach((session) => {
       if (!weeklyByClass[session.class_id]) {
-        const ownedClass = null;
         weeklyByClass[session.class_id] = weekDays.map((day) => {
           const daily = perClassDay[session.class_id]?.[day];
           return daily?.expected ? calcRate(daily.present, daily.expected) : null;
