@@ -24,41 +24,6 @@ function isTableDivider(line) {
   return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
 }
 
-function InteractiveSummary({ data }) {
-  if (!data || data.type !== 'attendance_summary' || !data.total) return null;
-  const metrics = [
-    { label: 'Present', value: data.present, className: s.aiSummaryPresent },
-    { label: 'Late', value: data.late, className: s.aiSummaryLate },
-    { label: 'Absent', value: data.absent, className: s.aiSummaryAbsent },
-  ];
-  return (
-    <section className={s.aiSummary} aria-label="Attendance summary">
-      <div className={s.aiSummaryHeader}>
-        <div>
-          <strong>{data.subject_name}</strong>
-          {data.section ? <span>{data.section}</span> : null}
-        </div>
-        <div className={s.aiSummaryTotal}>
-          <strong>{data.total}</strong>
-          <span>Records</span>
-        </div>
-      </div>
-      <div className={s.aiSummaryGrid}>
-        {metrics.map((item) => (
-          <div className={s.aiSummaryCard} key={item.label}>
-            <span className={item.className}>{item.label}</span>
-            <strong>{Number(item.value || 0).toLocaleString()}</strong>
-          </div>
-        ))}
-      </div>
-      <div className={s.aiSummaryBar} role="img" aria-label={`Present ${data.present}, Late ${data.late}, Absent ${data.absent}`}>
-        <span className={s.aiSummaryBarPresent} style={{ width: `${(data.present / data.total) * 100}%` }} />
-        <span className={s.aiSummaryBarLate} style={{ width: `${(data.late / data.total) * 100}%` }} />
-        <span className={s.aiSummaryBarAbsent} style={{ width: `${(data.absent / data.total) * 100}%` }} />
-      </div>
-    </section>
-  );
-}
 
 function Rich({ text }) {
   const lines = String(text || '').replace(/\r/g, '').split('\n');
@@ -184,7 +149,7 @@ export default function AiChat() {
     try {
       const d = await api('/api/ai/ask', { method: 'POST', body: { question: q } });
       if (!d.success) setMsgs((m) => [...m, { role: 'error', content: d.generalError || 'The AI assistant could not respond right now.' }]);
-      else setMsgs((m) => [...m, { role: 'assistant', content: d.answer, actions: d.actions || [], interactive: d.interactive || null }]);
+      else setMsgs((m) => [...m, { role: 'assistant', content: d.answer, actions: d.actions || [] }]);
     } catch {
       setMsgs((m) => [...m, { role: 'error', content: 'Something went wrong. Please try again.' }]);
     } finally { setSending(false); }
@@ -208,7 +173,7 @@ export default function AiChat() {
       <div className={s.aiLog} ref={logRef}>
         {msgs.map((m, i) => (
           <div key={i} className={`${s.aiMsg} ${cls[m.role]}`}>
-            {m.role === 'assistant' ? <><Rich text={m.content} /><InteractiveSummary data={m.interactive} /></> : m.content}
+            {m.role === 'assistant' ? <Rich text={m.content} /> : m.content}
             {m.actions?.length > 0 && (
               <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
                 {m.actions.map((a, j) => (
