@@ -81,7 +81,13 @@ STRICT RULES — follow all of these at all times:
    Always set "subject_name" exactly as it appears in the data. Set "session_date"
    only if your answer refers to one specific session. After answering who was
    absent, include a "summary" action with a short label like "View summary".
-   If no button is useful, return an empty "actions" array.  `.trim();
+   If no button is useful, return an empty "actions" array.
+
+11. INTERACTIVE VISUAL: When the teacher asks for an overall attendance summary
+   for one specific subject, set visual.type to "attendance_summary" and
+   visual.subject_name to the exact subject_name from the data. The server will
+   calculate and verify the numbers from the database context. For every other
+   answer, set visual.type to "none". Never put attendance counts in visual.  `.trim();
 
 /**
  * @param {Object} params
@@ -129,6 +135,14 @@ async function askAssistant({ question, contextData, history = [] }) {
           type: 'OBJECT',
           properties: {
             answer: { type: 'STRING' },
+            visual: {
+              type: 'OBJECT',
+              properties: {
+                type: { type: 'STRING', enum: ['none', 'attendance_summary'] },
+                subject_name: { type: 'STRING' },
+              },
+              required: ['type'],
+            },
             actions: {
               type: 'ARRAY',
               items: {
@@ -162,9 +176,13 @@ async function askAssistant({ question, contextData, history = [] }) {
 
   let answer = raw;
   let actions = [];
+  let visual = { type: 'none' };
   try {
     const parsed = JSON.parse(raw);
     answer = typeof parsed.answer === 'string' ? parsed.answer.trim() : '';
+    if (parsed.visual?.type === 'attendance_summary' && typeof parsed.visual.subject_name === 'string') {
+      visual = { type: 'attendance_summary', subject_name: parsed.visual.subject_name };
+    }
     actions = (Array.isArray(parsed.actions) ? parsed.actions : [])
       .filter((a) => a && ALLOWED_ACTIONS.includes(a.type) && a.label && a.subject_name)
       .slice(0, 3)
@@ -179,6 +197,7 @@ async function askAssistant({ question, contextData, history = [] }) {
   return {
     answer: answer || "I wasn't able to generate a response. Please try rephrasing your question.",
     actions,
+    visual,
   };
 }
 
