@@ -4154,3 +4154,75 @@
   .aiMarkdownTable { min-width: 420px; }
   .aiInputRow { align-items: stretch; }
 }
+
+
+/* ---------- AI Assistant: interactive attendance summary ---------- */
+.aiStatusPresent, .aiSummaryPresent { color: #15803d; font-weight: 750; }
+.aiStatusLate, .aiSummaryLate { color: #b45309; font-weight: 750; }
+.aiStatusAbsent, .aiSummaryAbsent { color: #be123c; font-weight: 750; }
+:global(html[data-theme="dark"]) .aiStatusPresent,
+:global(html[data-theme="dark"]) .aiSummaryPresent { color: #4ade80; }
+:global(html[data-theme="dark"]) .aiStatusLate,
+:global(html[data-theme="dark"]) .aiSummaryLate { color: #fbbf24; }
+:global(html[data-theme="dark"]) .aiStatusAbsent,
+:global(html[data-theme="dark"]) .aiSummaryAbsent { color: #fb7185; }
+.aiSummary {
+  width: min(100%, 620px);
+  margin-top: 14px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--panel);
+}
+.aiSummaryHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+.aiSummaryHeader > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.aiSummaryHeader strong { color: var(--text-strong); font-size: 0.94rem; }
+.aiSummaryHeader span { color: var(--muted); font-size: 0.75rem; }
+.aiSummaryTotal { display: flex; flex-direction: column; align-items: flex-end; }
+.aiSummaryTotal strong { font-size: 1.2rem; line-height: 1.2; }
+.aiSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.aiSummaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+.aiSummaryCard span { font-size: 0.72rem; font-weight: 700; }
+.aiSummaryCard strong { color: var(--text-strong); font-size: 1.35rem; line-height: 1.2; }
+.aiSummaryBar {
+  display: flex;
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  margin-top: 13px;
+  border-radius: 99px;
+  background: var(--hover);
+}
+.aiSummaryBar span { display: block; min-width: 0; }
+.aiSummaryBarPresent { background: #16a34a; }
+.aiSummaryBarLate { background: #f59e0b; }
+.aiSummaryBarAbsent { background: #e11d48; }
+@media (max-width: 480px) {
+  .aiSummary { padding: 12px; }
+  .aiSummaryGrid { gap: 6px; }
+  .aiSummaryCard { padding: 9px 7px; }
+  .aiSummaryCard strong { font-size: 1.12rem; }
+}
