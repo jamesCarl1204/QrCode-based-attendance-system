@@ -2,16 +2,117 @@ import { Fragment, createElement as h, useEffect, useRef, useState } from 'react
 import { api } from '../../api.js';
 import s from '../../styles/Portal.module.css';
 import { GREETING, ACTION_PROMPTS } from './teacher.constants.js';
-import { clean } from './teacher.helpers.js';
+function inlineParts(text, keyPrefix = 'i') {
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60)/g).filter(Boolean);
+  return tokens.map((token, index) => {
+    const key = keyPrefix + index;
+    if (token.startsWith('**') && token.endsWith('**')) return h('strong', { key }, token.slice(2, -2));
+    if (token.startsWith('*') && token.endsWith('*')) return h('em', { key }, token.slice(1, -1));
+    if (token.startsWith('\x60') && token.endsWith('\x60')) return h('code', { key }, token.slice(1, -1));
+    return token;
+  });
+}
+
+function splitTableRow(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+}
+
+function isTableDivider(line) {
+  return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+}
 
 function Rich({ text }) {
-  return clean(text).split('\n').map((line, i) => (
-    <Fragment key={i}>
-      {line.split(/(\*\*.+?\*\*)/g).map((p, j) =>
-        p.length > 4 && p.startsWith('**') && p.endsWith('**') ? <strong key={j}>{p.slice(2, -2)}</strong> : p)}
-      <br />
-    </Fragment>
-  ));
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  const blocks = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+
+    if (line.trim().startsWith('\x60\x60\x60')) {
+      const language = line.trim().slice(3).trim();
+      const code = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith('\x60\x60\x60')) code.push(lines[i++]);
+      if (i < lines.length) i++;
+      blocks.push(h('pre', { className: 'aiCodeBlock', key: 'b' + i },
+        h('code', { 'data-language': language || undefined }, code.join('\n'))));
+      continue;
+    }
+
+    const heading = line.match(/^\s{0,3}(#{1,3})\s+(.+)$/);
+    if (heading) {
+      const level = heading[1].length;
+      blocks.push(h('h' + level, { className: 'aiMarkdownHeading', key: 'b' + i }, ...inlineParts(heading[2], 'h' + i)));
+      i++;
+      continue;
+    }
+
+    if (/^\s*(---+|\*\*\*|___)\s*$/.test(line)) {
+      blocks.push(h('hr', { className: 'aiMarkdownRule', key: 'b' + i++ }));
+      continue;
+    }
+
+    if (i + 1 < lines.length && line.includes('|') && isTableDivider(lines[i + 1])) {
+      const headers = splitTableRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) rows.push(splitTableRow(lines[i++]));
+      blocks.push(h('div', { className: 'aiTableWrap', key: 'b' + i },
+        h('table', { className: 'aiMarkdownTable' },
+          h('thead', null, h('tr', null, headers.map((cell, index) =>
+            h('th', { key: index }, ...inlineParts(cell, 'th' + index))))),
+          h('tbody', null, rows.map((row, rowIndex) =>
+            h('tr', { key: rowIndex }, headers.map((_, cellIndex) =>
+              h('td', { key: cellIndex }, ...inlineParts(row[cellIndex] || '', 'td' + rowIndex + '-' + cellIndex))))))));
+      continue;
+    }
+
+    if (/^\s*>/.test(line)) {
+      const quote = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) quote.push(lines[i++].replace(/^\s*>\s?/, ''));
+      blocks.push(h('blockquote', { className: 'aiMarkdownQuote', key: 'b' + i },
+        ...quote.map((part, index) => h(Fragment, { key: index },
+          ...inlineParts(part, 'q' + index), index < quote.length - 1 ? h('br') : null))));
+      continue;
+    }
+
+    const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) {
+      const isOrdered = !!ordered;
+      const items = [];
+      while (i < lines.length) {
+        const match = lines[i].match(isOrdered ? /^\s*\d+[.)]\s+(.+)$/ : /^\s*[-*+]\s+(.+)$/);
+        if (!match) break;
+        items.push(h('li', { key: items.length }, ...inlineParts(match[1], 'li' + items.length)));
+        i++;
+      }
+      blocks.push(h(isOrdered ? 'ol' : 'ul', { className: 'aiMarkdownList', key: 'b' + i }, ...items));
+      continue;
+    }
+
+    const paragraph = [line.trim()];
+    i++;
+    while (i < lines.length && lines[i].trim() &&
+      !/^\s{0,3}#{1,3}\s+/.test(lines[i]) &&
+      !/^\s*(---+|\*\*\*|___)\s*$/.test(lines[i]) &&
+      !/^\s*>/.test(lines[i]) &&
+      !/^\s*([-*+]\s+|\d+[.)]\s+)/.test(lines[i]) &&
+      !(i + 1 < lines.length && lines[i].includes('|') && isTableDivider(lines[i + 1])) &&
+      !lines[i].trim().startsWith('\x60\x60\x60')) {
+      paragraph.push(lines[i].trim());
+      i++;
+    }
+    blocks.push(h('p', { className: 'aiMarkdownParagraph', key: 'b' + i },
+      ...paragraph.flatMap((part, index) => [
+        ...inlineParts(part, 'p' + index),
+        ...(index < paragraph.length - 1 ? [h('br', { key: 'br' + index })] : []),
+      ])));
+  }
+
+  return h('div', { className: 'aiRichContent' }, ...blocks);
 }
 
 export default function AiChat() {
