@@ -5,13 +5,13 @@ let gateTablesReady;
 async function ensureGateTables() {
   if (!gateTablesReady) {
     gateTablesReady = (async () => {
-      await pool.query(\`CREATE TABLE IF NOT EXISTS gate_control (
+      await pool.query(`CREATE TABLE IF NOT EXISTS gate_control (
         id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
         session_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
         is_open TINYINT(1) NOT NULL DEFAULT 0,
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB\`);
-      await pool.query(\`CREATE TABLE IF NOT EXISTS gate_scan_events (
+      ) ENGINE=InnoDB`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS gate_scan_events (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         session_id BIGINT UNSIGNED NOT NULL,
         student_id BIGINT UNSIGNED NOT NULL,
@@ -21,7 +21,7 @@ async function ensureGateTables() {
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         UNIQUE KEY uq_gate_session_student_type (session_id, student_id, type),
         KEY idx_gate_session_student (session_id, student_id)
-      ) ENGINE=InnoDB\`);
+      ) ENGINE=InnoDB`);
       await pool.query('INSERT IGNORE INTO gate_control (id, session_id, is_open) VALUES (1, 0, 0)');
     })().catch((err) => { gateTablesReady = null; throw err; });
   }
@@ -84,11 +84,11 @@ async function recordScan({ studentId, type, date, time }) {
 
 async function listByDate(date) {
   const [rows] = await pool.query(
-    \`SELECT gl.id, gl.student_id, gl.type, gl.scan_time,
+    `SELECT gl.id, gl.student_id, gl.type, gl.scan_time,
             s.first_name, s.last_name, s.student_id_number
      FROM gate_logs gl JOIN students s ON s.id = gl.student_id
      WHERE gl.scan_date = ?
-     ORDER BY gl.id ASC\`,
+     ORDER BY gl.id ASC`,
     [date]
   );
   return rows;
