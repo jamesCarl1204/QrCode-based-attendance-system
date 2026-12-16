@@ -3476,25 +3476,27 @@
   color: #fff;
 }
 
-/* Desktop: icon rail (82px). Pindutin ang hamburger para lumawak at lumabas ang labels.
+/* Desktop: expanded (250px) by default with labels visible; hamburger collapses to icon rail (84px).
    Mobile (<=768px): walang binago, drawer pa rin. */
 @media (min-width: 769px)
 {
-  .sidebar
+  .sidebar.collapsed
   {
     width: 84px;
     padding: 18px 14px;
+    opacity: 1;
+    border-right-color: var(--border);
   }
-  .sidebar .profileMeta, .sidebar .sidebarTag
+  .sidebar.collapsed .profileMeta, .sidebar.collapsed .sidebarTag
   {
     display: none;
   }
-  .sidebar .sidebarBrand
+  .sidebar.collapsed .sidebarBrand
   {
     justify-content: center;
     padding: 4px 0 16px;
   }
-  .sidebar .sidebarLink
+  .sidebar.collapsed .sidebarLink
   {
     justify-content: center;
     height: 48px;
@@ -3502,43 +3504,10 @@
     gap: 0;
     font-size: 0;
   }
-  .sidebar .sidebarLink .linkIcon
+  .sidebar.collapsed .sidebarLink .linkIcon
   {
     width: auto;
     font-size: 1.05rem;
-  }
-
-  .sidebar.collapsed
-  {
-    width: 250px;
-    padding: 18px 14px;
-    opacity: 1;
-    border-right-color: var(--border);
-  }
-  .sidebar.collapsed .profileMeta
-  {
-    display: block;
-  }
-  .sidebar.collapsed .sidebarTag
-  {
-    display: inline-block;
-  }
-  .sidebar.collapsed .sidebarBrand
-  {
-    justify-content: flex-start;
-    padding: 4px 6px 18px;
-  }
-  .sidebar.collapsed .sidebarLink
-  {
-    justify-content: flex-start;
-    height: auto;
-    padding: 10px 14px;
-    gap: 12px;
-    font-size: 0.88rem;
-  }
-  .sidebar.collapsed .sidebarLink .linkIcon
-  {
-    width: 20px;
   }
 }
 
