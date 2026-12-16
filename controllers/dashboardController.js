@@ -76,6 +76,7 @@ async function teacherDashboard(req, res) {
 
     const now = new Date();
     const perDay = {};
+    const perClassDay = {};
     let present = 0, late = 0, absent = 0, todayScans = 0;
 
     sessions.forEach((s) => {
@@ -97,10 +98,25 @@ async function teacherDashboard(req, res) {
         d.present += p;
         d.attended += p + l;
         d.expected += exp;
+
+        const classDays = (perClassDay[s.class_id] ||= {});
+        const classDay = (classDays[s.session_date] ||= { present: 0, expected: 0 });
+        classDay.present += p;
+        classDay.expected += exp;
       }
     });
 
     const weekly = weekDays.map((d) => (perDay[d]?.expected ? calcRate(perDay[d].present, perDay[d].expected) : null));
+    const weeklyByClass = {};
+    sessions.forEach((session) => {
+      if (!weeklyByClass[session.class_id]) {
+        const ownedClass = null;
+        weeklyByClass[session.class_id] = weekDays.map((day) => {
+          const daily = perClassDay[session.class_id]?.[day];
+          return daily?.expected ? calcRate(daily.present, daily.expected) : null;
+        });
+      }
+    });
     const t = perDay[todayStr];
     const todayRate = t?.expected ? calcRate(t.attended, t.expected) : null;
 
@@ -108,7 +124,7 @@ async function teacherDashboard(req, res) {
 
     return res.json({
       success: true,
-      stats: { students: total, todayRate, todayScans, weekly, status: [present, late, absent], recent },
+      stats: { students: total, todayRate, todayScans, weekly, weeklyByClass, status: [present, late, absent], recent },
     });
   } catch (err) {
     return serverError(res, 'Teacher dashboard error', err);
