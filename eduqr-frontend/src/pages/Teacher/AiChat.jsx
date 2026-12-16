@@ -3,7 +3,7 @@ import { api } from '../../api.js';
 import s from '../../styles/Portal.module.css';
 import { GREETING, ACTION_PROMPTS } from './teacher.constants.js';
 function inlineParts(text, keyPrefix = 'i') {
-  const tokens = text.split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|\\x60[^\\x60]+\\x60|\\b(?:Present|Late|Absent)\\b)/g).filter(Boolean);
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60|\b(?:Present|Late|Absent)\b)/g).filter(Boolean);
   return tokens.map((token, index) => {
     const key = keyPrefix + index;
     if (token.startsWith('**') && token.endsWith('**')) return h('strong', { key }, token.slice(2, -2));
