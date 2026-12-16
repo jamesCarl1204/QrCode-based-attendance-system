@@ -98,13 +98,20 @@ function Rich({ text }) {
       i += 2;
       const rows = [];
       while (i < lines.length && lines[i].trim() && lines[i].includes('|')) rows.push(splitTableRow(lines[i++]));
+      const tableHeader = h('thead', null,
+        h('tr', null, headers.map((cell, index) =>
+          h('th', { key: index }, ...inlineParts(cell, 'th' + index)))));
+      const tableBody = h('tbody', null,
+        rows.map((row, rowIndex) =>
+          h('tr', { key: rowIndex },
+            headers.map((_, cellIndex) =>
+              h('td', { key: cellIndex }, ...inlineParts(row[cellIndex] || '', 'td' + rowIndex + '-' + cellIndex))
+            )
+          )
+        )
+      );
       blocks.push(h('div', { className: 'aiTableWrap', key: 'b' + i },
-        h('table', { className: 'aiMarkdownTable' },
-          h('thead', null, h('tr', null, headers.map((cell, index) =>
-            h('th', { key: index }, ...inlineParts(cell, 'th' + index))))),
-          h('tbody', null, rows.map((row, rowIndex) =>
-            h('tr', { key: rowIndex }, headers.map((_, cellIndex) =>
-              h('td', { key: cellIndex }, ...inlineParts(row[cellIndex] || '', 'td' + rowIndex + '-' + cellIndex))))))));
+        h('table', { className: 'aiMarkdownTable' }, tableHeader, tableBody)));
       continue;
     }
 
