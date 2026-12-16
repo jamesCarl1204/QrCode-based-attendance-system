@@ -22,31 +22,10 @@ async function ask(req, res) {
     while (history.length && history[0].role !== 'user') history.shift();
 
     const contextData = await buildTeacherAIContext(teacherId);
-    const { answer, actions, visual } = await askAssistant({ question: question.trim(), contextData, history });
-
-    let interactive = null;
-    if (visual?.type === 'attendance_summary' && visual.subject_name) {
-      const matchedClass = (contextData.classes || []).find(
-        (item) => item.subject_name === visual.subject_name
-      );
-      if (matchedClass) {
-        const totals = (matchedClass.studentSummary || []).reduce((sum, student) => ({
-          present: sum.present + Number(student.present || 0),
-          late: sum.late + Number(student.late || 0),
-          absent: sum.absent + Number(student.absent || 0),
-        }), { present: 0, late: 0, absent: 0 });
-        interactive = {
-          type: 'attendance_summary',
-          subject_name: matchedClass.subject_name,
-          section: matchedClass.section,
-          ...totals,
-          total: totals.present + totals.late + totals.absent,
-        };
-      }
-    }
+    const { answer, actions } = await askAssistant({ question: question.trim(), contextData, history });
 
     await aiModel.saveExchange(teacherId, question.trim(), answer);
-    return res.json({ success: true, answer, actions, interactive });
+    return res.json({ success: true, answer, actions });
   } catch (err) {
     return serverError(res, 'AI ask error', err, 'The AI assistant could not respond right now. Please try again.');
   }
