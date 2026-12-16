@@ -155,13 +155,15 @@
 }
 .logoutBtn
 {
-  color: #fff;
-  background: #dc2626;
-  border: 1px solid #b91c1c;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
 }
 .logoutBtn:hover
 {
-  background: #b91c1c;
+  color: #fff;
+  background: #dc2626;
+  border-color: #dc2626;
 }
 .bannerBtn
 {
@@ -3435,7 +3437,16 @@
 }
 .logoutBtn
 {
-  font-weight: 700;
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--border-strong);
+  font-weight: 600;
+}
+.logoutBtn:hover
+{
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
 }
 
 /* ---------- Sidebar ---------- */

@@ -134,10 +134,10 @@ html[data-portal][data-theme="light"]
   --input-bg: #ffffff;
   --navbar-bg: rgba(255,255,255,0.92);
   --sidebar-bg: #ffffff;
-  --brand: #0f1d3a;
-  --brand-strong: #0f1d3a;
-  --brand-text: #0f1d3a;
-  --brand-soft: rgba(15,29,58,0.06);
-  --brand-line: rgba(15,29,58,0.16);
+  --brand: #0ea5e9;
+  --brand-strong: #0284c7;
+  --brand-text: #0284c7;
+  --brand-soft: rgba(14,165,233,0.12);
+  --brand-line: rgba(14,165,233,0.32);
   --on-brand: #ffffff;
 }
