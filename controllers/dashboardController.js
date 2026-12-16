@@ -58,13 +58,13 @@ async function teacherDashboard(req, res) {
     const todayStr = ymd(nowPH);
     const mon = new Date(nowPH);
     mon.setDate(nowPH.getDate() - ((nowPH.getDay() + 6) % 7)); // Monday of this week
-    const weekDays = [0, 1, 2, 3, 4].map((i) => {
+    const weekDays = [0, 1, 2, 3, 4, 5, 6].map((i) => {
       const d = new Date(mon); d.setDate(mon.getDate() + i); return ymd(d);
     });
     const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
     const weekEnd = ymd(sun);
 
-    const empty = { students: 0, todayRate: null, todayScans: 0, weekly: [null, null, null, null, null], status: [0, 0, 0], recent: [] };
+    const empty = { students: 0, todayRate: null, todayScans: 0, weekly: [null, null, null, null, null, null, null], status: [0, 0, 0], recent: [] };
 
     const classIds = await classModel.listActiveIdsByTeacher(teacherId);
     if (!classIds.length) return res.json({ success: true, stats: empty });
