@@ -4044,3 +4044,113 @@
     flex-direction: column;
   }
 }
+
+
+/* ---------- AI Assistant: adaptive Markdown responses ---------- */
+.aiLog {
+  align-items: stretch;
+  min-width: 0;
+}
+.aiMsg {
+  width: fit-content;
+  max-width: min(88%, 820px);
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.aiAssistant {
+  padding: 15px 18px;
+}
+.aiUser {
+  width: fit-content;
+  max-width: min(78%, 680px);
+  white-space: pre-wrap;
+}
+.aiRichContent {
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.aiRichContent > :first-child { margin-top: 0; }
+.aiRichContent > :last-child { margin-bottom: 0; }
+.aiMarkdownHeading {
+  color: var(--text-strong);
+  font-weight: 750;
+  line-height: 1.3;
+  margin: 1.1em 0 0.45em;
+}
+.aiMarkdownHeading:first-child { margin-top: 0; }
+.aiRichContent h1 { font-size: 1.18rem; }
+.aiRichContent h2 { font-size: 1.08rem; }
+.aiRichContent h3 { font-size: 0.98rem; }
+.aiMarkdownParagraph { margin: 0 0 0.8em; }
+.aiMarkdownList {
+  margin: 0.35em 0 0.9em;
+  padding-left: 1.45em;
+}
+.aiMarkdownList li { padding-left: 0.2em; margin: 0.28em 0; }
+.aiMarkdownList li::marker { color: var(--brand-text); }
+.aiMarkdownQuote {
+  margin: 0.7em 0;
+  padding: 0.55em 0.9em;
+  border-left: 3px solid var(--brand);
+  background: var(--panel-2);
+  border-radius: 0 8px 8px 0;
+}
+.aiMarkdownRule {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1em 0;
+}
+.aiRichContent strong { color: var(--text-strong); font-weight: 750; }
+.aiRichContent code {
+  padding: 0.12em 0.35em;
+  border-radius: 5px;
+  background: var(--panel-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+}
+.aiCodeBlock {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 12px 14px;
+  margin: 0.7em 0;
+  border-radius: 9px;
+  background: var(--panel-2);
+  font-size: 0.82rem;
+}
+.aiCodeBlock code { padding: 0; background: transparent; }
+.aiTableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.65em 0 0.9em;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.aiMarkdownTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.aiMarkdownTable th, .aiMarkdownTable td {
+  padding: 9px 11px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+.aiMarkdownTable th {
+  color: var(--text-strong);
+  background: var(--panel-2);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.aiMarkdownTable tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) {
+  .aiLog { height: calc(100dvh - 330px); }
+  .aiMsg, .aiUser { max-width: 94%; }
+  .aiAssistant { padding: 12px 13px; }
+  .aiRichContent { font-size: 0.86rem; }
+  .aiMarkdownTable { min-width: 420px; }
+  .aiInputRow { align-items: stretch; }
+}
