@@ -36,7 +36,7 @@ export default function Dashboard({ classes, onGoClasses, stats = {} }) {
           <p className={s.panelSub}>Average check-in performance over the past week</p>
           <div className={s.chartBox}>
             <Line
-              data={{ labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], datasets: [{ data: stats.weekly || [], borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.1)', borderWidth: 3, fill: true, tension: 0.4, pointBackgroundColor: '#22c55e' }] }}
+              data={{ labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ data: stats.weekly || [], borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.1)', borderWidth: 3, fill: true, tension: 0.4, pointBackgroundColor: '#22c55e' }] }}
               options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
                 scales: { y: { min: 0, max: 100, grid: { color: GRID }, ticks: { color: TICK } }, x: { grid: { display: false }, ticks: { color: TICK } } } }} />
           </div>
