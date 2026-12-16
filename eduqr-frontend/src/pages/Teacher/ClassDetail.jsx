@@ -8,7 +8,7 @@ import Modal, { ModalHeader, ModalFooter } from '../../components/Modal.jsx';
 import s from '../../styles/Portal.module.css';
 import { TABS } from './teacher.constants.js';
 import { timeRange, statusClass, rateClass } from './teacher.helpers.js';
-
+import useScanVoice, { VoiceToggle } from './useScanVoice.js';
 /* ---------- Overall attendance per student ---------- */
 function SummaryTab({ sessions }) {
   const [rows, setRows] = useState(null);
@@ -214,15 +214,28 @@ function RecordsPage({ session, onBack, onChanged }) {
   const toast = useToast();
   const [records, setRecords] = useState(null);
   const [busy, setBusy] = useState(false);
+  const voice = useScanVoice();
+  const { announce, skip } = voice;
 
   const load = useCallback(async () => {
-    const d = await api(`/api/sessions/${session.id}/records`);
-    setRecords(d.success ? d.records || [] : false);
-  }, [session]);
+    try {
+      const d = await api(`/api/sessions/${session.id}/records`);
+      const list = d.success ? d.records || [] : false;
+      setRecords((prev) => (list === false && prev ? prev : list)); // huwag mag-error flash kapag pumalya ang poll
+      if (list) announce(list);
+    } catch { /* next poll retries */ }
+  }, [session, announce]);
 
   useEffect(() => { setRecords(null); load(); }, [load]);
 
+  // Live refresh + voice: kada 4 segundo
+  useEffect(() => {
+    const id = setInterval(load, 4000);
+    return () => clearInterval(id);
+  }, [load]);
+
   const mark = async (studentId, status) => {
+    skip(studentId); // manual mark = walang voice
     setBusy(true);
     try {
       const d = await api(`/api/sessions/${session.id}/manual-attend`, { method: 'POST', body: { studentId, status } });
@@ -234,10 +247,13 @@ function RecordsPage({ session, onBack, onChanged }) {
 
   return (
     <div className={s.mainContent}>
-      <button className={`${s.btn} ${s.btnOutline}`} onClick={onBack} style={{ marginBottom: 20 }}>← Back to sessions</button>
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 20 }}>
+        <button className={`${s.btn} ${s.btnOutline}`} onClick={onBack}>← Back to sessions</button>
+        <VoiceToggle enabled={voice.enabled} onToggle={voice.toggle} supported={voice.supported} s={s} />
+      </div>
       <div className={s.sectionHeader}>
         <h2>Session Records · {session.session_date}</h2>
-        <p>{timeRange(session)}</p>
+      <p>{timeRange(session)}</p>
       </div>
       <div className={`${s.panel} ${s.sessionRecordsPanel}`}>
         {records === null && <p className={s.mutedText}>Loading…</p>}
@@ -294,6 +310,31 @@ function RecordsPage({ session, onBack, onChanged }) {
 }
 
 export default function ClassDetail({ cls, onBack, onArchiveChange }) {
+function QrVoice({ sessionId }) {
+  const { enabled, toggle, announce, supported } = useScanVoice();
+
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try {
+        const d = await api(`/api/sessions/${sessionId}/records`);
+        if (alive && d.success) announce(d.records || []);
+      } catch { /* ignore */ }
+    };
+    tick();
+    const id = setInterval(tick, 3000);
+    return () => { alive = false; clearInterval(id); };
+  }, [sessionId, announce]);
+
+  return (
+    <div style={{ marginTop: 12 }}>
+      <VoiceToggle enabled={enabled} onToggle={toggle} supported={supported} s={s} />
+      <p className={s.hint}>Naririnig ang pangalan ng estudyante tuwing nag-scan siya.</p>
+    </div>
+  );
+}
+ 
+ 
   const toast = useToast();
   const [tab, setTab] = useState('attendance');
   const [sessions, setSessions] = useState([]);
@@ -434,6 +475,7 @@ export default function ClassDetail({ cls, onBack, onArchiveChange }) {
                 <div className={s.qrBox}><QRCodeSVG value={qrSession.attendance_code} size={220} level="H" bgColor="#ffffff" fgColor="#000000" /></div>
               </div>
               <p className={s.hint}>Students scan this QR using their app to mark attendance.</p>
+                            <QrVoice sessionId={qrSession.id} />
             </div>
             <ModalFooter><button className={`${s.btn} ${s.btnOutline}`} onClick={() => setQrSession(null)}>Close</button></ModalFooter>
           </>
