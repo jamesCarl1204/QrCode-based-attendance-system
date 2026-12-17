@@ -8,7 +8,7 @@ function speak(text) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
   u.rate = 1;
-  window.speechSynthesis.speak(u); // naka-queue, kaya hindi nag-o-overlap
+  window.speechSynthesis.speak(u); // 
 }
 
 export default function useScanVoice() {
@@ -17,8 +17,7 @@ export default function useScanVoice() {
   });
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
-  const seen = useRef(null); // null = hindi pa na-seed ang unang load
-
+  const seen = useRef(null); //
   const toggle = useCallback(() => {
     const next = !enabledRef.current;
     setEnabled(next);
@@ -28,12 +27,10 @@ export default function useScanVoice() {
     else if (supported) window.speechSynthesis.cancel();
   }, []);
 
-  // Ipasa ang buong records list. Ang mga bago lang ang ibabalita.
   const announce = useCallback((records) => {
     const scanned = (records || []).filter((r) => r.status === 'Present' || r.status === 'Late');
     if (seen.current === null) {
-      seen.current = new Set(scanned.map((r) => r.student_id)); // seed lang, walang tunog
-      return;
+      seen.current = new Set(scanned.map((r) => r.student_id)); // 
     }
     scanned.forEach((r) => {
       if (seen.current.has(r.student_id)) return;
@@ -42,7 +39,6 @@ export default function useScanVoice() {
     });
   }, []);
 
-  // Para sa manual mark ng teacher: huwag i-announce
   const skip = useCallback((studentId) => { seen.current?.add(studentId); }, []);
 
   return { enabled, toggle, announce, skip, supported };

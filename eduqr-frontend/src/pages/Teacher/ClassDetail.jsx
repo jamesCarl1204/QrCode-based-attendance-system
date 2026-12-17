@@ -329,7 +329,7 @@ function QrVoice({ sessionId }) {
   return (
     <div style={{ marginTop: 12 }}>
       <VoiceToggle enabled={enabled} onToggle={toggle} supported={supported} s={s} />
-      <p className={s.hint}>Naririnig ang pangalan ng estudyante tuwing nag-scan siya.</p>
+
     </div>
   );
 }
